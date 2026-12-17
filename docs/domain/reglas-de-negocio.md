@@ -51,5 +51,26 @@ Cambiar un valor = actualizar la fila `store` (panel de administración en el bl
 | Base de datos | **RLS activo en todas las tablas**. Sin políticas = nadie accede vía API pública. Lectura pública solo de catálogo, comunicados y textos legales; cada cliente solo puede leer sus propios datos. Las escrituras pasan exclusivamente por el servidor. |
 | Claves | En el navegador solo la clave **publicable/anon**. La conexión a Postgres y la `service_role` viven solo en variables del servidor. |
 | Abuso | Límite de frecuencia por usuario/IP en pedidos, incidencias, códigos y reclamos (`src/server/rate-limit.ts`). |
-| Auditoría | `auditoria` registra creación de pedidos y solicitudes de eliminación de datos (más eventos en el bloque 3). |
+| Auditoría | `auditoria` registra creación de pedidos, solicitudes de eliminación de datos y **toda acción del panel** (persona, antes y después). |
+| Personal | Roles `OPERADOR` / `ADMINISTRADORA`; MFA TOTP obligatorio para administración; cada acción revalida rol y MFA (`adminRun`). Ver decisión 0008. |
 | Datos personales (Ley 29733) | Consentimiento registrado al crear la cuenta; solicitud de eliminación desde el perfil. |
+
+## Panel interno (bloque 3)
+
+| Acción | Rol mínimo | Regla |
+|---|---|---|
+| Confirmar adelanto | Operación | Solo desde `RECIBIDO`; registra un pago `ADELANTO` con método y referencia; pasa a `ADELANTO_CONFIRMADO`. |
+| Cambiar estado | Operación | Solo la transición siguiente permitida; bloqueo optimista (si otro lo cambió antes, se rechaza). Cancelar exige motivo y devuelve el saldo a favor usado. |
+| Registrar saldo / devolución | Operación | Pagos `SALDO` o `DEVOLUCION`; montos > 0. |
+| Total final tras pesar | Operación | Ajusta el total real; el saldo pendiente se recalcula. |
+| Precios y productos | Operación | Cada cambio guarda historial (`precios_diarios`), auditoría e invalida la caché del catálogo. Pedidos ya registrados no cambian. |
+| Carga masiva de precios | Operación | CSV validado antes de aplicar; todo o nada; máx. 500 filas; variaciones > 50 % se advierten. Reversión sin pisar cambios posteriores. |
+| Lista de compra y ruta | Operación | Solo pedidos con adelanto confirmado o posteriores para la fecha elegida. Orden de paradas > 0. |
+| Pausar pedido fijo | Operación | — |
+| Generar pedidos fijos | Administración (y cron) | Idempotente por pedido fijo y fecha; omite pausados, semana saltada, sin celular y bajo mínimo; excluye agotados. |
+| Resolver incidencia | Operación | Crédito (crea saldo a favor), reembolso (pendiente de transferencia), reposición, rechazo o revisión. |
+| Responder reclamo | Administración | Respuesta enviada por correo al consumidor; plazo legal de 30 días calendario. |
+| Configuración y personal | Administración | No se puede quitar a la última administradora ni a uno mismo. |
+| Exportar CSV | Administración | Queda auditado. |
+
+Límite de uso del panel: 120 acciones por minuto por persona.

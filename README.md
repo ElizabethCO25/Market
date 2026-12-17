@@ -1,50 +1,63 @@
 # Market
 
 PWA de compra semanal de frutas, verduras y hierbas con entrega a domicilio en seis distritos de Lima
-(Jesús María, San Isidro, Magdalena del Mar, Miraflores, Lince y San Borja).
+(Jesús María, San Isidro, Magdalena del Mar, Miraflores, Lince y San Borja), con panel interno para operar la semana.
 
 > "Market" es un nombre provisional. La marca se configura con las variables `NEXT_PUBLIC_BRAND_*`.
 
 El MVP **no cobra en línea**: el cliente arma su pedido, el servidor calcula el total, el pedido se registra
-con un código `P+YYMMDD-XXX` y se continúa por WhatsApp para coordinar el adelanto del 50 %.
+con un código `P+YYMMDD-XXX` y se continúa por WhatsApp para coordinar el adelanto del 50 %. El equipo confirma el
+adelanto, compra, arma y entrega desde el panel (`/panel`).
+
+Vista previa estática (modo demo, sin servidor): https://elizabethco25.github.io/Market/
 
 ## Requisitos
 
 - Node.js 22.12 o superior
-- PostgreSQL 16 (local o Supabase)
+- Docker (para Supabase local) o un proyecto de Supabase
 
 ## Puesta en marcha local
 
 ```bash
-cp .env.example .env          # ajusta DATABASE_URL / DIRECT_URL
-npm install                   # también genera el cliente Prisma
-npm run db:migrate            # aplica migraciones
-npm run db:seed               # catálogo demo de 50 productos, configuración y textos legales
-npm run dev
+cp .env.example .env               # completar con los valores de `npx supabase status`
+npm install                        # también genera el cliente Prisma
+npx supabase start                 # Auth, Postgres y Storage locales (Docker)
+npx prisma migrate deploy          # aplica migraciones
+npm run db:seed                    # catálogo demo, configuración y textos legales
+npm run dev                        # http://localhost:3000
 ```
+
+Para entrar al panel: crear una cuenta en `/registro` y luego `npm run staff:grant -- correo@dominio ADMINISTRADORA`.
+Sin `DATABASE_URL` la tienda corre en modo demo de solo lectura (decisión 0007).
 
 ## Scripts
 
 | Script | Uso |
 | --- | --- |
-| `npm run dev` | Servidor de desarrollo |
-| `npm run build` | Build de producción |
+| `npm run dev` / `build` / `start` | Desarrollo, build y servidor de producción |
 | `npm run lint` | ESLint |
 | `npm run typecheck` | Tipos de rutas + `tsc` |
 | `npm test` | Pruebas unitarias (Vitest) |
+| `npm run test:e2e` | Recorridos E2E (Playwright) contra Supabase local |
 | `npm run db:migrate` / `db:deploy` / `db:seed` | Prisma |
+| `npm run staff:grant -- <correo> <ROL>` | Dar rol OPERADOR / ADMINISTRADORA / CLIENTE |
+| `npm run preview:static` | Vista previa estática para GitHub Pages |
 
 ## Documentación
 
-- [SCOPE.md](SCOPE.md): alcance, bloques de entrega y qué no se implementa
-- [TECH_STACK.md](TECH_STACK.md): versiones exactas
-- [ARCHITECTURE.md](ARCHITECTURE.md): capas, datos y reglas críticas
-- [docs/design](docs/design): sistema de diseño de Stitch
-- [docs/decisions](docs/decisions): decisiones registradas
-- [docs/checkpoints](docs/checkpoints): checkpoint por bloque
-- [docs/operations](docs/operations): operación, variables y despliegue
+| Documento | Para qué |
+|---|---|
+| [SCOPE.md](SCOPE.md) | Alcance, bloques entregados y qué no se implementó |
+| [docs/features.md](docs/features.md) | Funcionalidades por tipo de usuario y ruta |
+| [ARCHITECTURE.md](ARCHITECTURE.md) | Capas, datos, seguridad, caché y estructura de carpetas |
+| [TECH_STACK.md](TECH_STACK.md) | Versiones exactas |
+| [docs/domain/reglas-de-negocio.md](docs/domain/reglas-de-negocio.md) | Reglas de negocio y permisos |
+| [docs/decisions](docs/decisions) | Decisiones (fecha, contexto, opciones, decisión, justificación, impacto) |
+| [docs/checkpoints](docs/checkpoints) | Checkpoint por bloque |
+| [docs/design](docs/design) | Sistema de diseño |
+| [docs/operations](docs/operations) | Despliegue, variables, Supabase, respaldos, seguridad, rendimiento, carga, pruebas, manual del panel, V2 |
 
-## Ramas
+## Ramas y calidad
 
 `main` = producción · `develop` = integración · `feature/*` (o `claude/*`) = trabajo. Todo cambio entra por PR con
-lint, typecheck, tests y build en verde. Commits con Conventional Commits.
+lint, typecheck, pruebas unitarias, build y E2E en verde (`.github/workflows/ci.yml`). Commits con Conventional Commits.

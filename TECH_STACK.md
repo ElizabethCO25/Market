@@ -18,9 +18,15 @@ Fijado el 17/12/2026. No actualizar majors sin una decisión registrada en `docs
 | ORM | prisma / @prisma/client / @prisma/adapter-pg | 7.10.1 |
 | Driver | pg | 8.23.1 |
 | Tests unitarios | vitest | 5.1.2 |
-| E2E | @playwright/test | se agrega en el bloque 3 (1.66.x) |
-| Auth / Storage | @supabase/ssr, @supabase/supabase-js | se agregan en el bloque 2 |
-| Deploy | Vercel | — |
-| Analítica | Google Analytics 4 | eventos tipados en `src/lib/analytics.ts`; script en el bloque 3 |
+| E2E | @playwright/test | 1.66.0 |
+| Auth / Storage | @supabase/ssr / @supabase/supabase-js | 0.12.7 / 2.120.1 |
+| Supabase local | supabase (CLI) | 3.7.0 |
+| Estado servidor (cliente) | @tanstack/react-query | 5.108.8 |
+| PDF (Libro de Reclamaciones) | pdf-lib | 1.17.1 |
+| Correo | Resend (API HTTP, sin SDK) | — |
+| Deploy | Vercel (región `gru1`, Cron) | — |
+| Base de datos | Supabase PostgreSQL (`sa-east-1`) | 17 |
+| Analítica | Google Analytics 4 | eventos tipados en `src/lib/analytics.ts`; script `next/script` si hay `NEXT_PUBLIC_GA_ID` |
+| PWA | manifest de Next + service worker propio | `public/sw.js` |
 
 Las versiones exactas de dependencias transitivas quedan en `package-lock.json` (se instala con `npm ci`).
