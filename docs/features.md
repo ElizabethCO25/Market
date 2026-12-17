@@ -1,0 +1,65 @@
+# Alcance funcional (qué hace la herramienta)
+
+Mapa de funcionalidades por tipo de usuario, con la ruta donde vive cada una. Estado al cierre del bloque 3 (17/12/2026).
+Reglas detalladas en `docs/domain/reglas-de-negocio.md`; decisiones en `docs/decisions/`.
+
+## 1. Visitante (sin cuenta)
+
+| Funcionalidad | Ruta | Notas |
+|---|---|---|
+| Bienvenida (4 pasos) y elección de distrito | `/` | Se muestra una vez por dispositivo. |
+| Catálogo semanal: búsqueda instantánea, 6 categorías (Frutas, Verduras, Germinados, Hierbas, Tubérculos y Ofertas), carruseles "Lo que más pides" y "Promociones" | `/` | Precio por kg o unidad, promociones con precio regular tachado, agotados visibles. |
+| Detalle de producto con elección de peso o unidades | `/` (diálogo) | Mínimo e incremento por producto. |
+| Carrito en panel lateral, persistente, con deshacer | cabecera | Avisa cambios de precio y agotados. |
+| Información legal (términos, privacidad, cancelaciones) | `/legal` | Textos editables en la base. |
+| Libro de Reclamaciones virtual | `/libro-de-reclamaciones` | Hoja numerada, PDF y correo. |
+| Instalar como app (PWA) y página sin conexión | navegador | `/offline`. |
+
+## 2. Cliente (con cuenta)
+
+| Funcionalidad | Ruta |
+|---|---|
+| Registro / ingreso con correo o Google, recuperación por código | `/registro`, `/ingresar`, `/recuperar` |
+| Checkout: entrega (dirección, referencia, contacto) → resumen (saldo a favor, términos) → pedido registrado | `/checkout/entrega`, `/checkout/resumen`, `/checkout/registrado` |
+| Continuar por WhatsApp con mensaje prearmado | pedido registrado / detalle |
+| Mis pedidos con línea de tiempo, detalle, pedir lo mismo, cancelar antes del cierre | `/pedidos`, `/pedidos/detalle` |
+| Reportar un problema (incidencia) | `/pedidos/reportar` |
+| Pedido fijo semanal: lista, pausar, saltar semana | `/pedido-fijo` |
+| Invitar amigos (código único, S/ 15 para ambos) | `/invitar` |
+| Mi perfil: datos, direcciones, saldo a favor, eliminación de datos | `/perfil` |
+
+## 3. Operación (rol OPERADOR)
+
+| Funcionalidad | Ruta |
+|---|---|
+| Tablero de pedidos por fecha de entrega, estado, distrito y búsqueda; detalle lateral | `/panel/pedidos` |
+| Confirmar adelanto, cambiar estado, cancelar con motivo, registrar saldo/devolución, total final, WhatsApp al cliente | `/panel/pedidos` |
+| Pedidos fijos: listado y pausa | `/panel/pedidos-fijos` |
+| Productos: edición rápida, ficha completa, promoción, foto, agotar/reactivar, alta de productos | `/panel/productos`, `/panel/productos/[id]`, `/panel/productos/nuevo` |
+| Carga masiva de precios con vista previa y reversión | `/panel/productos/importar` |
+| Lista de compra del sábado (consolidada, con notas de merma) y ruta del domingo (orden, armado, cobro) | `/panel/ruta` |
+| Incidencias: resolver con crédito, reembolso, reposición o rechazo | `/panel/incidencias` |
+
+## 4. Administración (rol ADMINISTRADORA, con MFA)
+
+Todo lo de Operación, más:
+
+| Funcionalidad | Ruta |
+|---|---|
+| Libro de reclamaciones: plazos, respuesta por correo, estados | `/panel/reclamos` |
+| Reportes de la semana y exportación CSV de pedidos | `/panel/reportes`, `/panel/exportar` |
+| Configuración de reglas (mínimo, delivery, cierre, entrega, horario de atención) y personal | `/panel/configuracion` |
+| Generar pedidos fijos a mano | `/panel/pedidos-fijos` |
+| Auditoría con filtros | `/panel/auditoria` |
+
+## 5. Procesos automáticos
+
+| Proceso | Cuándo | Dónde |
+|---|---|---|
+| Generación de pedidos fijos | sábado 00:05 (Lima) | `/api/cron/pedidos-fijos` (Vercel Cron) |
+| Invalidación del catálogo al cambiar precios/configuración | al instante | `updateTag` |
+| Correos (constancia de reclamo, respuesta, recuperación) | por evento | Resend / Supabase Auth |
+| Eventos de analítica GA4 (10 eventos) | por evento | `src/lib/analytics.ts` |
+
+## 6. Fuera del MVP
+Ver `docs/operations/recomendaciones-v2.md` (qué no se implementó y por qué, y la hoja de ruta V2).
