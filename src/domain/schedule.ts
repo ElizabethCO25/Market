@@ -103,3 +103,26 @@ export function cutoffLabel(s: Pick<StoreSettings, "cutoffWeekday" | "cutoffHour
 export function fromDbDate(d: Date): Date {
   return fromLimaWall(new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate())))
 }
+
+/** Clave "AAAA-MM-DD" del día calendario de Lima. */
+export function limaDateKey(date: Date): string {
+  const p = limaParts(date)
+  return `${p.year}-${String(p.month).padStart(2, "0")}-${String(p.day).padStart(2, "0")}`
+}
+
+/** Clave "AAAA-MM-DD" → valor para una columna DATE (medianoche UTC). */
+export function dbDateFromKey(key: string): Date {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(key)) throw new Error(`Fecha inválida: ${key}`)
+  return new Date(`${key}T00:00:00Z`)
+}
+
+/** Columna DATE → clave "AAAA-MM-DD". */
+export function dbDateKey(d: Date): string {
+  return d.toISOString().slice(0, 10)
+}
+
+/** "16/12/2026 20:05" en hora de Lima. */
+export function formatLimaDateTime(date: Date): string {
+  const p = limaParts(date)
+  return `${formatLimaDate(date)} ${String(p.hour).padStart(2, "0")}:${String(p.minute).padStart(2, "0")}`
+}

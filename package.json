@@ -14,7 +14,9 @@
     "db:deploy": "prisma migrate deploy",
     "db:seed": "prisma db seed",
     "postinstall": "prisma generate",
-    "preview:static": "STATIC_EXPORT=1 NEXT_PUBLIC_BASE_PATH=/Market next build && node scripts/export-static.mjs"
+    "preview:static": "STATIC_EXPORT=1 NEXT_PUBLIC_BASE_PATH=/Market next build && node scripts/export-static.mjs",
+    "staff:grant": "tsx prisma/grant-staff.ts",
+    "test:e2e": "playwright test"
   },
   "dependencies": {
     "@prisma/adapter-pg": "7.10.1",
@@ -38,6 +40,7 @@
     "zustand": "5.1.0"
   },
   "devDependencies": {
+    "@playwright/test": "^1.66.0",
     "@tailwindcss/turbopack": "4.3.3",
     "@types/node": "22.20.8",
     "@types/pg": "8.23.1",

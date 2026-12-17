@@ -31,3 +31,10 @@ export function whatsappUrl(message?: string): string {
 export function whatsappShareUrl(message: string): string {
   return `https://wa.me/?text=${encodeURIComponent(message)}`
 }
+
+/** Enlace de WhatsApp hacia un cliente (celular peruano de 9 dígitos). */
+export function customerWhatsappUrl(phone: string, message?: string): string {
+  const digits = phone.replace(/\D/g, "")
+  const number = digits.length === 9 ? `51${digits}` : digits
+  return `https://wa.me/${number}${message ? `?text=${encodeURIComponent(message)}` : ""}`
+}

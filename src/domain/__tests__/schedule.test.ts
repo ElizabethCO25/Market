@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest"
-import { formatLimaShortDay, fromDbDate, formatRemaining, nextCutoff, nextDeliveryDate } from "../schedule"
+import { dbDateFromKey, dbDateKey, formatLimaDateTime, formatLimaShortDay, fromDbDate, limaDateKey, formatRemaining, nextCutoff, nextDeliveryDate } from "../schedule"
 import { DEFAULT_SETTINGS as S } from "../settings"
 
 // 17/12/2026 es jueves.
@@ -37,5 +37,13 @@ describe("fromDbDate", () => {
   it("mantiene el día calendario de una columna DATE al mostrarla en Lima", () => {
     const sunday = fromDbDate(new Date("2026-12-20T00:00:00Z"))
     expect(sunday.toISOString()).toBe("2026-12-20T05:00:00.000Z")
+  })
+})
+
+describe("claves de fecha", () => {
+  it("convierte entre hora de Lima y columnas DATE", () => {
+    expect(limaDateKey(new Date("2026-12-20T04:30:00Z"))).toBe("2026-12-19")
+    expect(dbDateKey(dbDateFromKey("2026-12-20"))).toBe("2026-12-20")
+    expect(formatLimaDateTime(new Date("2026-12-17T01:05:00Z"))).toBe("16/12/2026 20:05")
   })
 })

@@ -22,6 +22,8 @@ export interface StoreSettings {
   cutoffHour: number
   deliveryWeekday: number
   deliveryWindow: string
+  /** Días y horas de atención por WhatsApp (texto visible). */
+  supportHours: string
   districts: District[]
 }
 
@@ -50,5 +52,6 @@ export const DEFAULT_SETTINGS: StoreSettings = {
   cutoffHour: 24,
   deliveryWeekday: 0,
   deliveryWindow: "08:00–12:00",
+  supportHours: "Lunes a sábado · 8:00 a 20:00 h",
   districts: [...IN_ZONE_DISTRICTS, OUT_OF_ZONE],
 }

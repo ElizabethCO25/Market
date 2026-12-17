@@ -15,7 +15,7 @@ export interface EmailMessage {
 export async function sendEmail(message: EmailMessage): Promise<boolean> {
   const apiKey = process.env.RESEND_API_KEY
   if (!apiKey) {
-    console.info(`[correo:dev] Para: ${message.to} · Asunto: ${message.subject}`)
+    console.info(`[correo:dev] Para: ${message.to.replace(/^(.{2}).*@/, "$1***@")} · Asunto: ${message.subject}`)
     return false
   }
   try {

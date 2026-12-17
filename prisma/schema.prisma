@@ -260,6 +260,10 @@ model Order {
   finalTotalCents     Int?        @map("total_final_centimos")
   termsAcceptedAt     DateTime    @map("terminos_aceptados_en")
   standingOrderId     String?     @map("pedido_fijo_id") @db.Uuid
+  /// Orden de parada en la ruta del domingo (lo define operación).
+  routeOrder          Int?        @map("orden_ruta")
+  /// Momento en que se marcó como armado en el checklist del sábado.
+  packedAt            DateTime?   @map("armado_en")
   createdAt           DateTime    @default(now()) @map("creado_en")
   updatedAt           DateTime    @updatedAt @map("actualizado_en")
 
@@ -274,6 +278,7 @@ model Order {
   @@index([profileId, createdAt])
   @@index([status])
   @@index([deliveryDate, status])
+  @@index([deliveryDate, routeOrder])
   @@index([districtSlug])
   @@map("pedidos")
 }

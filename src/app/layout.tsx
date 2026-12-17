@@ -1,5 +1,7 @@
 import type { Metadata, Viewport } from "next"
 import { Cormorant_Garamond, Montserrat } from "next/font/google"
+import { GoogleAnalytics } from "@/components/analytics/google-analytics"
+import { RegisterServiceWorker } from "@/components/pwa/register-sw"
 import { Toaster } from "@/components/ui/sonner"
 import { brand } from "@/config/brand"
 import "./globals.css"
@@ -23,6 +25,7 @@ export const metadata: Metadata = {
   title: { default: `${brand.name} · Frutas y verduras de la semana`, template: `%s · ${brand.name}` },
   description: `${brand.tagline} ${brand.description}`,
   applicationName: brand.name,
+  appleWebApp: { capable: true, title: brand.name, statusBarStyle: "default" },
 }
 
 export const viewport: Viewport = {
@@ -37,6 +40,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <body className="min-h-full">
         {children}
         <Toaster position="top-center" richColors={false} />
+        <GoogleAnalytics />
+        <RegisterServiceWorker />
       </body>
     </html>
   )

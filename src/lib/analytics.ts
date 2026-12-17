@@ -1,6 +1,6 @@
 /**
- * Eventos de producto para GA4 (la integración completa llega en el bloque 3).
- * No se envía PII: solo IDs internos y cantidades.
+ * Eventos de producto para GA4. El script se carga en src/components/analytics/google-analytics.tsx
+ * cuando existe NEXT_PUBLIC_GA_ID. No se envía PII: solo IDs internos, códigos de pedido y montos.
  */
 export type AnalyticsEvent =
   | "view_catalog"

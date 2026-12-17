@@ -1,0 +1,104 @@
+import { expect, test, type Page } from "@playwright/test"
+
+import { E2E_USERS, totp } from "./fixtures"
+
+/**
+ * Los 3 recorridos prioritarios, en serie porque comparten el pedido creado en el primero:
+ *  1. Cliente: catálogo → carrito → entrega → resumen → pedido registrado → WhatsApp.
+ *  2. Operación: confirma el adelanto del pedido y lo pasa a "En preparación".
+ *  3. Administración (con MFA): cambia un precio y la tienda lo muestra al instante.
+ */
+test.describe.configure({ mode: "serial" })
+
+let orderCode = ""
+
+async function staffLogin(page: Page, email: string, password: string) {
+  await page.goto("/panel/ingresar")
+  await page.fill("#staff-email", email)
+  await page.fill("#staff-password", password)
+  await page.locator("button[type=submit]").click()
+}
+
+test("cliente registra su pedido y puede escribir por WhatsApp", async ({ page }) => {
+  await page.addInitScript(() => {
+    localStorage.setItem(
+      "market-preferences",
+      JSON.stringify({ state: { districtSlug: "miraflores", welcomeSeen: true, sidebarOpen: true }, version: 1 }),
+    )
+  })
+  await page.goto("/")
+  const addButtons = page.getByRole("button", { name: /^Agregar / })
+  await expect(addButtons.first()).toBeVisible()
+  // Al agregar, el botón pasa a "Cambiar cantidad de…", así que el primero disponible avanza solo.
+  // Los productos que se venden por peso y unidad abren el detalle para elegir; los demás se agregan directo.
+  const cartTotal = async () => {
+    const m = (await page.getByRole("banner").innerText()).match(/Tu pedido\s*S\/\s*([\d ]+),(\d{2})/)
+    return m ? Number(m[1].replace(/\s/g, "")) * 100 + Number(m[2]) : 0
+  }
+  // Agrega productos hasta superar con holgura el pedido mínimo (S/ 49 por defecto).
+  for (let i = 0; i < 25 && (await cartTotal()) < 6000; i++) {
+    const name = await addButtons.first().getAttribute("aria-label")
+    await addButtons.first().click()
+    const dialog = page.getByRole("dialog")
+    if (await dialog.isVisible().catch(() => false)) await dialog.getByRole("button", { name: "Agregar", exact: true }).click()
+    await expect(dialog).toBeHidden()
+    // Un producto puede figurar en varias secciones: todas sus tarjetas dejan de decir "Agregar".
+    await expect(page.getByRole("button", { name: name!, exact: true })).toHaveCount(0)
+  }
+
+  await page.goto("/checkout/entrega")
+  await page.waitForURL(/ingresar/)
+  await page.fill("#email", E2E_USERS.cliente.email)
+  await page.fill("#password", E2E_USERS.cliente.password)
+  await page.locator("button[type=submit]").click()
+  await page.waitForURL((u) => u.pathname === "/checkout/entrega", { timeout: 30_000 })
+
+  await page.locator("#addressLine").waitFor()
+  await page.fill("#addressLine", "Av. Benavides 1240, Dpto. 402")
+  await page.fill("#addressReference", "Frente al parque")
+  await page.fill("#contactPhone", "987 654 321")
+  await page.fill("#contactName", "Cliente E2E")
+  await page.getByRole("button", { name: "Revisar resumen" }).click()
+  await page.waitForURL(/resumen/)
+
+  await page.getByRole("checkbox").last().check()
+  await page.getByRole("button", { name: /Registrar pedido/ }).click()
+  await page.waitForURL(/registrado/, { timeout: 20_000 })
+
+  orderCode = new URL(page.url()).searchParams.get("codigo") ?? ""
+  expect(orderCode).toMatch(/^P\d{6}-\d{3}$/)
+  const wa = page.getByRole("link", { name: /Comunicarme por WhatsApp/ })
+  await expect(wa).toHaveAttribute("href", new RegExp(`^https://wa\\.me/\\d+\\?text=.*${orderCode}`))
+})
+
+test("operación confirma el adelanto y pasa el pedido a preparación", async ({ page }) => {
+  test.skip(!orderCode, "Necesita el pedido del recorrido de cliente")
+  await staffLogin(page, E2E_USERS.operador.email, E2E_USERS.operador.password)
+  await page.waitForURL(/panel\/pedidos/, { timeout: 30_000 })
+
+  await page.goto(`/panel/pedidos?id=${orderCode}`)
+  await page.fill("#adv-ref", "YP-E2E-0001")
+  await page.getByRole("button", { name: "Confirmar 50 % de adelanto" }).click()
+  await expect(page.getByRole("button", { name: "Pasar a En preparación" })).toBeVisible()
+  await page.getByRole("button", { name: "Pasar a En preparación" }).click()
+  await expect(page.getByText("En preparación").first()).toBeVisible()
+})
+
+test("administración cambia un precio con MFA y la tienda lo refleja", async ({ page }) => {
+  await staffLogin(page, E2E_USERS.admin.email, E2E_USERS.admin.password)
+  const secret = (await page.locator("span.font-mono").textContent({ timeout: 20_000 }))!.trim()
+  await page.fill("#staff-code", totp(secret))
+  await page.locator("button[type=submit]").click()
+  await page.waitForURL(/panel\/pedidos/, { timeout: 30_000 })
+
+  const cents = 600 + Math.floor(Math.random() * 99)
+  const input = `${Math.floor(cents / 100)},${String(cents % 100).padStart(2, "0")}`
+  await page.goto("/panel/productos")
+  const row = page.locator("tr", { hasText: "Tomate italiano" })
+  await row.locator("input[id^=price-]").fill(input)
+  await row.getByRole("button", { name: "Guardar" }).click()
+  await expect(page.getByText("Precio guardado").first()).toBeVisible()
+
+  await page.goto("/")
+  await expect(page.getByText(`S/ ${input}`).first()).toBeVisible()
+})
