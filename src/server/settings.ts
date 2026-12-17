@@ -1,0 +1,16 @@
+import "server-only"
+import { cacheLife, cacheTag } from "next/cache"
+import { DEFAULT_SETTINGS, type StoreSettings } from "@/domain/settings"
+import { db } from "./db"
+
+export const SETTINGS_TAG = "settings"
+
+/** Configuración de la tienda: valores guardados en BD sobre los valores por defecto. */
+export async function getStoreSettings(): Promise<StoreSettings> {
+  "use cache"
+  cacheLife("minutes")
+  cacheTag(SETTINGS_TAG)
+  const row = await db.setting.findUnique({ where: { key: "store" } })
+  const stored = (row?.value ?? {}) as Partial<StoreSettings>
+  return { ...DEFAULT_SETTINGS, ...stored }
+}

@@ -1,0 +1,24 @@
+/**
+ * Marca configurable. "Market" es un nombre provisional: cambiarlo solo requiere
+ * modificar las variables de entorno NEXT_PUBLIC_BRAND_* (ver .env.example).
+ */
+export const brand = {
+  name: process.env.NEXT_PUBLIC_BRAND_NAME || "Market",
+  tagline: process.env.NEXT_PUBLIC_BRAND_TAGLINE || "Comer bien. Vivir mejor.",
+  description:
+    "Frutas y verduras seleccionadas cada semana en 6 distritos de Lima.",
+  siteUrl: process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000",
+  whatsappNumber: process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || "51999000111",
+  email: process.env.NEXT_PUBLIC_CONTACT_EMAIL || "hola@market.pe",
+} as const
+
+export function formatPhone(number: string): string {
+  // 51999000111 → +51 999 000 111
+  const m = number.match(/^(\d{2})(\d{3})(\d{3})(\d{3})$/)
+  return m ? `+${m[1]} ${m[2]} ${m[3]} ${m[4]}` : `+${number}`
+}
+
+export function whatsappUrl(message?: string): string {
+  const base = `https://wa.me/${brand.whatsappNumber}`
+  return message ? `${base}?text=${encodeURIComponent(message)}` : base
+}

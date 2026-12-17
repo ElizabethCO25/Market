@@ -1,0 +1,521 @@
+// Modelo de datos de Market.
+// Convenciones: montos en céntimos enteros (Int), fechas en UTC (la UI muestra hora de Lima),
+// nombres de tabla en español snake_case (@@map) según el documento de arquitectura.
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Role {
+  CLIENTE
+  OPERADOR
+  ADMINISTRADORA
+}
+
+enum SellMode {
+  KG
+  UNIT
+  BOTH
+}
+
+enum QuantityMode {
+  KG
+  UNIT
+}
+
+enum OrderStatus {
+  RECIBIDO
+  ADELANTO_CONFIRMADO
+  EN_PREPARACION
+  EN_CAMINO
+  ENTREGADO
+  CANCELADO
+}
+
+enum PaymentKind {
+  ADELANTO
+  SALDO
+  DEVOLUCION
+}
+
+enum PaymentMethod {
+  YAPE
+  PLIN
+  TRANSFERENCIA
+  EFECTIVO
+  OTRO
+}
+
+enum CreditReason {
+  REFERIDO
+  INCIDENCIA
+  CANCELACION
+  AJUSTE
+  USO_EN_PEDIDO
+}
+
+enum IncidentType {
+  PRODUCTO_FALTANTE
+  PRODUCTO_DANADO
+  DIFERENCIA_PESO
+  PROBLEMA_ENTREGA
+}
+
+enum IncidentResolution {
+  CREDITO
+  REEMBOLSO
+  REPOSICION
+}
+
+enum IncidentStatus {
+  ABIERTA
+  EN_REVISION
+  RESUELTA
+  RECHAZADA
+}
+
+enum ComplaintKind {
+  RECLAMO
+  QUEJA
+}
+
+enum ComplaintStatus {
+  RECIBIDO
+  EN_ATENCION
+  RESPONDIDO
+  CERRADO
+}
+
+enum PriceImportStatus {
+  VALIDADA
+  APLICADA
+  REVERTIDA
+  RECHAZADA
+}
+
+/// Perfil de usuario. `id` coincide con auth.users.id de Supabase.
+model Profile {
+  id                 String    @id @db.Uuid
+  email              String    @unique
+  fullName           String?   @map("nombre_completo")
+  phone              String?   @map("telefono")
+  role               Role      @default(CLIENTE) @map("rol")
+  referralCode       String?   @unique @map("codigo_referido")
+  referredById       String?   @map("referido_por_id") @db.Uuid
+  dataConsentAt      DateTime? @map("consentimiento_datos_en")
+  deletionRequestedAt DateTime? @map("eliminacion_solicitada_en")
+  isActive           Boolean   @default(true) @map("activo")
+  createdAt          DateTime  @default(now()) @map("creado_en")
+  updatedAt          DateTime  @updatedAt @map("actualizado_en")
+
+  referredBy     Profile?         @relation("Referrals", fields: [referredById], references: [id])
+  referrals      Profile[]        @relation("Referrals")
+  addresses      Address[]
+  orders         Order[]
+  standingOrders StandingOrder[]
+  credits        CreditEntry[]
+  incidents      Incident[]
+  invitations    Invitation[]     @relation("InvitationOwner")
+
+  @@index([role])
+  @@map("perfiles")
+}
+
+/// Direcciones de entrega del cliente.
+model Address {
+  id           String   @id @default(uuid()) @db.Uuid
+  profileId    String   @map("perfil_id") @db.Uuid
+  label        String?  @map("etiqueta")
+  districtSlug String   @map("distrito")
+  line1        String   @map("direccion")
+  reference    String?  @map("referencia")
+  isDefault    Boolean  @default(false) @map("predeterminada")
+  createdAt    DateTime @default(now()) @map("creado_en")
+  updatedAt    DateTime @updatedAt @map("actualizado_en")
+
+  profile Profile @relation(fields: [profileId], references: [id], onDelete: Cascade)
+
+  @@index([profileId])
+  @@map("direcciones")
+}
+
+model Category {
+  id        String    @id @default(uuid()) @db.Uuid
+  slug      String    @unique
+  name      String    @map("nombre")
+  icon      String    @map("icono")
+  sortOrder Int       @default(0) @map("orden")
+  products  Product[]
+
+  @@map("categorias")
+}
+
+model Product {
+  id                  String   @id @default(uuid()) @db.Uuid
+  slug                String   @unique
+  name                String   @map("nombre")
+  description         String   @map("descripcion")
+  origin              String?  @map("origen")
+  categoryId          String   @map("categoria_id") @db.Uuid
+  imageUrl            String?  @map("imagen_url")
+  sellMode            SellMode @map("modo_venta")
+  /// "Por kilo", "Por unidad", "Por atado"…
+  unitLabel           String   @map("unidad_etiqueta")
+  /// "kg", "und", "atado"…
+  unitShort           String   @map("unidad_corta")
+  priceCents          Int      @map("precio_centimos")
+  /// Precio regular cuando hay promoción (se muestra tachado).
+  compareAtPriceCents Int?     @map("precio_regular_centimos")
+  promoLabel          String?  @map("etiqueta_promocion")
+  minGrams            Int      @default(500) @map("minimo_gramos")
+  stepGrams           Int      @default(500) @map("incremento_gramos")
+  unitWeightGrams     Int      @default(0) @map("peso_unidad_gramos")
+  isAvailable         Boolean  @default(true) @map("disponible")
+  isActive            Boolean  @default(true) @map("activo")
+  isRecommended       Boolean  @default(false) @map("recomendado")
+  isFrequent          Boolean  @default(false) @map("frecuente")
+  sortOrder           Int      @default(0) @map("orden")
+  priceUpdatedAt      DateTime @default(now()) @map("precio_actualizado_en")
+  createdAt           DateTime @default(now()) @map("creado_en")
+  updatedAt           DateTime @updatedAt @map("actualizado_en")
+
+  category        Category            @relation(fields: [categoryId], references: [id])
+  dailyPrices     DailyPrice[]
+  orderLines      OrderLine[]
+  standingItems   StandingOrderItem[]
+
+  @@index([categoryId])
+  @@index([isActive, isAvailable])
+  @@map("productos")
+}
+
+/// Historial de precios por día (importación diaria con validación y reversión).
+model DailyPrice {
+  id                  String   @id @default(uuid()) @db.Uuid
+  productId           String   @map("producto_id") @db.Uuid
+  importId            String?  @map("importacion_id") @db.Uuid
+  priceCents          Int      @map("precio_centimos")
+  previousPriceCents  Int?     @map("precio_anterior_centimos")
+  compareAtPriceCents Int?     @map("precio_regular_centimos")
+  effectiveDate       DateTime @map("fecha_vigencia") @db.Date
+  createdById         String?  @map("creado_por_id") @db.Uuid
+  createdAt           DateTime @default(now()) @map("creado_en")
+
+  product   Product      @relation(fields: [productId], references: [id], onDelete: Cascade)
+  import    PriceImport? @relation(fields: [importId], references: [id])
+
+  @@index([productId, effectiveDate])
+  @@index([importId])
+  @@map("precios_diarios")
+}
+
+model PriceImport {
+  id          String            @id @default(uuid()) @db.Uuid
+  fileName    String            @map("archivo")
+  status      PriceImportStatus @map("estado")
+  rowCount    Int               @map("filas")
+  errors      Json?             @map("errores")
+  createdById String            @map("creado_por_id") @db.Uuid
+  createdAt   DateTime          @default(now()) @map("creado_en")
+  appliedAt   DateTime?         @map("aplicada_en")
+  revertedAt  DateTime?         @map("revertida_en")
+
+  prices DailyPrice[]
+
+  @@index([createdAt])
+  @@map("importaciones_precios")
+}
+
+model Order {
+  id                  String      @id @default(uuid()) @db.Uuid
+  /// P + YYMMDD + "-" + correlativo diario (hora de Lima).
+  code                String      @unique @map("codigo")
+  profileId           String      @map("perfil_id") @db.Uuid
+  status              OrderStatus @default(RECIBIDO) @map("estado")
+  /// Clave de idempotencia enviada por el cliente para evitar pedidos duplicados.
+  idempotencyKey      String      @unique @map("clave_idempotencia")
+  deliveryDate        DateTime    @map("fecha_entrega") @db.Date
+  deliveryWindow      String      @map("ventana_entrega")
+  districtSlug        String      @map("distrito")
+  districtName        String      @map("distrito_nombre")
+  inZone              Boolean     @map("en_zona")
+  addressLine         String      @map("direccion")
+  addressReference    String?     @map("referencia")
+  contactName         String      @map("contacto_nombre")
+  contactPhone        String      @map("contacto_telefono")
+  notes               String?     @map("notas")
+  subtotalCents       Int         @map("subtotal_centimos")
+  promoSavingsCents   Int         @default(0) @map("ahorro_promociones_centimos")
+  deliveryFeeCents    Int         @map("delivery_centimos")
+  creditsAppliedCents Int         @default(0) @map("saldo_aplicado_centimos")
+  totalCents          Int         @map("total_centimos")
+  advanceCents        Int         @map("adelanto_centimos")
+  balanceCents        Int         @map("saldo_centimos")
+  /// Total final con peso real (se registra al armar el pedido).
+  finalTotalCents     Int?        @map("total_final_centimos")
+  termsAcceptedAt     DateTime    @map("terminos_aceptados_en")
+  standingOrderId     String?     @map("pedido_fijo_id") @db.Uuid
+  createdAt           DateTime    @default(now()) @map("creado_en")
+  updatedAt           DateTime    @updatedAt @map("actualizado_en")
+
+  profile       Profile         @relation(fields: [profileId], references: [id])
+  standingOrder StandingOrder?  @relation(fields: [standingOrderId], references: [id])
+  lines         OrderLine[]
+  events        OrderEvent[]
+  payments      Payment[]
+  incidents     Incident[]
+  credits       CreditEntry[]
+
+  @@index([profileId, createdAt])
+  @@index([status])
+  @@index([deliveryDate, status])
+  @@index([districtSlug])
+  @@map("pedidos")
+}
+
+/// Línea de pedido con snapshot del producto y precio al momento de crear el pedido.
+model OrderLine {
+  id                       String       @id @default(uuid()) @db.Uuid
+  orderId                  String       @map("pedido_id") @db.Uuid
+  productId                String       @map("producto_id") @db.Uuid
+  productName              String       @map("producto_nombre")
+  unitShort                String       @map("unidad_corta")
+  sellMode                 SellMode     @map("modo_venta")
+  quantityMode             QuantityMode @map("modo_cantidad")
+  /// Gramos (KG) o unidades (UNIT).
+  quantity                 Int          @map("cantidad")
+  estimatedGrams           Int?         @map("gramos_estimados")
+  unitPriceCents           Int          @map("precio_unitario_centimos")
+  compareAtPriceCents      Int?         @map("precio_regular_centimos")
+  subtotalCents            Int          @map("subtotal_centimos")
+  actualGrams              Int?         @map("gramos_reales")
+  actualSubtotalCents      Int?         @map("subtotal_real_centimos")
+
+  order   Order   @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  product Product @relation(fields: [productId], references: [id])
+
+  @@index([orderId])
+  @@index([productId])
+  @@map("lineas_de_pedido")
+}
+
+/// Cronología del pedido (línea de tiempo con fecha/hora).
+model OrderEvent {
+  id          String       @id @default(uuid()) @db.Uuid
+  orderId     String       @map("pedido_id") @db.Uuid
+  fromStatus  OrderStatus? @map("estado_anterior")
+  toStatus    OrderStatus  @map("estado_nuevo")
+  note        String?      @map("nota")
+  actorId     String?      @map("actor_id") @db.Uuid
+  createdAt   DateTime     @default(now()) @map("creado_en")
+
+  order Order @relation(fields: [orderId], references: [id], onDelete: Cascade)
+
+  @@index([orderId, createdAt])
+  @@map("eventos_pedido")
+}
+
+model Payment {
+  id           String        @id @default(uuid()) @db.Uuid
+  orderId      String        @map("pedido_id") @db.Uuid
+  kind         PaymentKind   @map("tipo")
+  method       PaymentMethod @map("metodo")
+  amountCents  Int           @map("monto_centimos")
+  reference    String?       @map("referencia")
+  paidAt       DateTime      @map("pagado_en")
+  recordedById String        @map("registrado_por_id") @db.Uuid
+  createdAt    DateTime      @default(now()) @map("creado_en")
+
+  order Order @relation(fields: [orderId], references: [id])
+
+  @@index([orderId])
+  @@map("pagos")
+}
+
+/// Pedido fijo semanal.
+model StandingOrder {
+  id           String   @id @default(uuid()) @db.Uuid
+  profileId    String   @map("perfil_id") @db.Uuid
+  isPaused     Boolean  @default(false) @map("pausado")
+  districtSlug String   @map("distrito")
+  addressLine  String   @map("direccion")
+  reference    String?  @map("referencia")
+  createdAt    DateTime @default(now()) @map("creado_en")
+  updatedAt    DateTime @updatedAt @map("actualizado_en")
+
+  profile Profile             @relation(fields: [profileId], references: [id], onDelete: Cascade)
+  items   StandingOrderItem[]
+  orders  Order[]
+
+  @@index([profileId])
+  @@map("pedidos_fijos")
+}
+
+model StandingOrderItem {
+  id              String       @id @default(uuid()) @db.Uuid
+  standingOrderId String       @map("pedido_fijo_id") @db.Uuid
+  productId       String       @map("producto_id") @db.Uuid
+  quantityMode    QuantityMode @map("modo_cantidad")
+  quantity        Int          @map("cantidad")
+
+  standingOrder StandingOrder @relation(fields: [standingOrderId], references: [id], onDelete: Cascade)
+  product       Product       @relation(fields: [productId], references: [id])
+
+  @@unique([standingOrderId, productId])
+  @@map("items_pedido_fijo")
+}
+
+/// Códigos de invitación (programa de referidos). Un código por cliente, uso múltiple por invitados distintos.
+model Invitation {
+  id         String    @id @default(uuid()) @db.Uuid
+  code       String    @unique @map("codigo")
+  ownerId    String?   @map("propietario_id") @db.Uuid
+  rewardCents Int      @default(1500) @map("beneficio_centimos")
+  maxUses    Int?      @map("usos_maximos")
+  usedCount  Int       @default(0) @map("usos")
+  expiresAt  DateTime? @map("vence_en")
+  createdAt  DateTime  @default(now()) @map("creado_en")
+
+  owner Profile? @relation("InvitationOwner", fields: [ownerId], references: [id])
+
+  @@map("invitaciones")
+}
+
+/// Libro mayor de saldo a favor (referidos, incidencias, uso en pedidos). El saldo es la suma.
+model CreditEntry {
+  id          String       @id @default(uuid()) @db.Uuid
+  profileId   String       @map("perfil_id") @db.Uuid
+  amountCents Int          @map("monto_centimos")
+  reason      CreditReason @map("motivo")
+  orderId     String?      @map("pedido_id") @db.Uuid
+  incidentId  String?      @map("incidencia_id") @db.Uuid
+  note        String?      @map("nota")
+  createdAt   DateTime     @default(now()) @map("creado_en")
+
+  profile  Profile   @relation(fields: [profileId], references: [id])
+  order    Order?    @relation(fields: [orderId], references: [id])
+  incident Incident? @relation(fields: [incidentId], references: [id])
+
+  @@index([profileId])
+  @@map("saldos")
+}
+
+/// "Reportar un problema" de un pedido.
+model Incident {
+  id                  String             @id @default(uuid()) @db.Uuid
+  number              Int                @unique @default(autoincrement()) @map("numero")
+  orderId             String             @map("pedido_id") @db.Uuid
+  profileId           String             @map("perfil_id") @db.Uuid
+  type                IncidentType       @map("tipo")
+  preferredResolution IncidentResolution @map("solucion_preferida")
+  status              IncidentStatus     @default(ABIERTA) @map("estado")
+  description         String?            @map("descripcion")
+  affectedLineIds     String[]           @map("lineas_afectadas")
+  photoUrl            String?            @map("foto_url")
+  resolutionNote      String?            @map("nota_resolucion")
+  createdAt           DateTime           @default(now()) @map("creado_en")
+  updatedAt           DateTime           @updatedAt @map("actualizado_en")
+
+  order   Order         @relation(fields: [orderId], references: [id])
+  profile Profile       @relation(fields: [profileId], references: [id])
+  credits CreditEntry[]
+
+  @@index([status])
+  @@index([orderId])
+  @@map("incidencias")
+}
+
+/// Libro de reclamaciones (accesible sin registro).
+model Complaint {
+  id              String          @id @default(uuid()) @db.Uuid
+  /// Número de hoja único, p. ej. 2026-000123.
+  sheetNumber     String          @unique @map("numero_hoja")
+  kind            ComplaintKind   @map("tipo")
+  status          ComplaintStatus @default(RECIBIDO) @map("estado")
+  consumerName    String          @map("consumidor_nombre")
+  documentType    String          @map("tipo_documento")
+  documentNumber  String          @map("numero_documento")
+  email           String          @map("correo")
+  phone           String?         @map("telefono")
+  address         String?         @map("domicilio")
+  guardianName    String?         @map("apoderado")
+  goodType        String          @map("tipo_bien")
+  amountCents     Int?            @map("monto_centimos")
+  goodDescription String          @map("descripcion_bien")
+  detail          String          @map("detalle")
+  request         String          @map("pedido_consumidor")
+  orderCode       String?         @map("codigo_pedido")
+  dueAt           DateTime        @map("vence_en")
+  response        String?         @map("respuesta")
+  respondedAt     DateTime?       @map("respondido_en")
+  createdAt       DateTime        @default(now()) @map("creado_en")
+
+  @@index([status, dueAt])
+  @@map("reclamos")
+}
+
+/// Auditoría de cambios críticos (precios, estados, pagos, configuración, roles).
+model AuditLog {
+  id         String   @id @default(uuid()) @db.Uuid
+  actorId    String?  @map("actor_id") @db.Uuid
+  action     String   @map("accion")
+  entity     String   @map("entidad")
+  entityId   String?  @map("entidad_id")
+  before     Json?    @map("antes")
+  after      Json?    @map("despues")
+  requestId  String?  @map("request_id")
+  createdAt  DateTime @default(now()) @map("creado_en")
+
+  @@index([entity, entityId])
+  @@index([createdAt])
+  @@map("auditoria")
+}
+
+/// Configuración clave/valor (pedido mínimo, delivery, cierre, atención, marca…).
+model Setting {
+  key       String   @id @map("clave")
+  value     Json     @map("valor")
+  updatedAt DateTime @updatedAt @map("actualizado_en")
+  updatedById String? @map("actualizado_por_id") @db.Uuid
+
+  @@map("configuracion")
+}
+
+/// Textos legales editables (términos, privacidad, cancelaciones).
+model LegalDocument {
+  slug      String   @id
+  title     String   @map("titulo")
+  body      String   @map("contenido")
+  version   Int      @default(1)
+  updatedAt DateTime @updatedAt @map("actualizado_en")
+
+  @@map("documentos_legales")
+}
+
+/// Contenido editable del catálogo (comunicado semanal y banners).
+model Announcement {
+  id        String   @id @default(uuid()) @db.Uuid
+  eyebrow   String?  @map("antetitulo")
+  title     String   @map("titulo")
+  body      String   @map("texto")
+  icon      String?  @map("icono")
+  tone      String   @default("primary") @map("tono")
+  isActive  Boolean  @default(true) @map("activo")
+  sortOrder Int      @default(0) @map("orden")
+  createdAt DateTime @default(now()) @map("creado_en")
+
+  @@map("comunicados")
+}
+
+/// Contador atómico para el correlativo diario del código de pedido.
+model OrderCounter {
+  dateKey String @id @map("fecha") // YYMMDD
+  value   Int    @default(0) @map("valor")
+
+  @@map("contadores_pedido")
+}
