@@ -1,0 +1,38 @@
+# Registro de cambios
+
+Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y versionado semántico.
+
+## [Sin publicar]
+
+### Agregado
+- Comentarios de cabecera en todos los archivos de `src`, `prisma` y `e2e`, y JSDoc en las funciones exportadas de dominio, servidor, hooks, stores y librerías.
+- Guías del repositorio: `CONTRIBUTING.md`, `SECURITY.md`, `CHANGELOG.md`, glosario, plantillas de PR e issues, `.editorconfig`, `.nvmrc` y Dependabot.
+
+## [0.3.0] - 2026-12-17 · Bloque 3: panel interno y salida a producción
+
+### Agregado
+- Panel `/panel` con roles OPERADOR / ADMINISTRADORA y MFA TOTP para administración.
+- Pedidos y adelantos, pagos, estados con bloqueo optimista, total final y cancelación con devolución de saldo.
+- Productos con fotos (Supabase Storage) y carga masiva CSV de precios con validación y reversión.
+- Pedidos fijos con cron semanal, lista de compra y ruta del domingo.
+- Incidencias, reclamos, configuración, personal, reportes, exportación CSV y auditoría.
+- CSP y cabeceras de seguridad, límites de uso en el panel, GA4 opcional y PWA con página sin conexión.
+- Pruebas E2E (Playwright) y job `e2e` en CI.
+- Documentación de operación: despliegue, respaldos, checklists, prueba de carga, manual del panel y V2.
+
+## [0.2.0] - 2026-12-17 · Bloque 2: cuentas y pedidos
+
+### Agregado
+- Supabase Auth (correo y Google), RLS y reglas de negocio en la base.
+- Checkout con registro del pedido en servidor, código `P+YYMMDD-XXX` e idempotencia.
+- Mis pedidos, pedido fijo, referidos, saldo a favor, reportar un problema y Libro de Reclamaciones.
+
+### Cambiado
+- Márgenes laterales unificados en la vista responsive.
+
+## [0.1.0] - 2026-12-17 · Bloque 1: cimientos y tienda
+
+### Agregado
+- Proyecto Next.js 16, tokens de diseño, modelo de datos y seed demo.
+- Catálogo, detalle de producto, carrito persistente, bienvenida, navegación e información legal.
+- Modo demo sin base de datos y vista previa en GitHub Pages.
