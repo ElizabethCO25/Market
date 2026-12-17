@@ -6,7 +6,7 @@ import { brand, formatPhone, whatsappUrl } from "@/config/brand"
 export function SiteFooter() {
   return (
     <footer className="bg-primary text-primary-foreground">
-      <div className="grid gap-10 px-6 py-12 sm:grid-cols-2 lg:grid-cols-4 lg:px-8">
+      <div className="grid gap-10 px-4 py-12 sm:grid-cols-2 sm:px-6 lg:grid-cols-4 lg:px-8">
         <div className="flex flex-col gap-3">
           <div className="flex items-center gap-2">
             <span className="flex size-9 items-center justify-center rounded-md bg-white">
@@ -47,7 +47,7 @@ export function SiteFooter() {
           </Link>
         </div>
       </div>
-      <div className="border-t border-white/15 px-6 py-4 text-body-sm text-white/60 lg:px-8">
+      <div className="border-t border-white/15 px-4 py-4 sm:px-6 text-body-sm text-white/60 lg:px-8">
         © {brand.name}. Lima, Perú.
       </div>
     </footer>

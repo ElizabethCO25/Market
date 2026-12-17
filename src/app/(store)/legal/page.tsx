@@ -12,9 +12,9 @@ const ORDER = ["terminos", "privacidad", "cancelaciones"]
 export default async function LegalPage() {
   const docs = (await getLegalDocuments()).sort((a, b) => ORDER.indexOf(a.slug) - ORDER.indexOf(b.slug))
   return (
-    <div className="mx-auto flex max-w-3xl flex-col gap-6 px-4 py-6 lg:px-8 lg:py-10">
+    <div className="mx-auto flex max-w-3xl flex-col gap-6 px-4 py-6 sm:px-6 lg:px-8 lg:py-10">
       <PageHeader title="Información legal" description={`${brand.name} · Perú`} />
-      <nav aria-label="Secciones" className="scrollbar-none -mx-4 flex gap-2 overflow-x-auto px-4">
+      <nav aria-label="Secciones" className="scrollbar-none -mx-4 flex gap-2 overflow-x-auto px-4 sm:-mx-6 sm:px-6">
         {docs.map((d) => (
           <a key={d.slug} href={`#${d.slug}`} className="min-h-11 shrink-0 content-center rounded-full border border-border bg-card px-4 text-label-lg hover:bg-muted">
             {d.title.replace("Política de ", "").replace(/^./, (c) => c.toUpperCase())}

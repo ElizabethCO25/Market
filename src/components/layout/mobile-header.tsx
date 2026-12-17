@@ -17,7 +17,7 @@ export function MobileHeader({ isSignedIn }: { isSignedIn: boolean }) {
 
   return (
     <header className="sticky top-0 z-40 border-b border-border/60 bg-background/90 backdrop-blur supports-[backdrop-filter]:bg-background/75 lg:hidden">
-      <div className="flex h-16 items-center justify-between gap-2 px-4">
+      <div className="flex h-16 items-center justify-between gap-2 px-4 sm:px-6">
         <Logo />
         <div className="flex items-center gap-2">
           <button

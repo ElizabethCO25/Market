@@ -71,7 +71,7 @@ export function CatalogView() {
   ]
 
   return (
-    <div className="flex flex-col gap-8 px-4 pt-4 pb-40 lg:px-8 lg:pt-8 lg:pb-16">
+    <div className="flex flex-col gap-8 px-4 pt-4 pb-40 sm:px-6 lg:px-8 lg:pt-8 lg:pb-16">
       <div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
         <CutoffCard />
         <Announcements items={catalog.announcements} />
@@ -137,7 +137,7 @@ export function CatalogView() {
           </span>
         </div>
 
-        <div className="scrollbar-none -mx-4 flex gap-2 overflow-x-auto px-4 lg:mx-0 lg:flex-wrap lg:px-0" role="toolbar" aria-label="Filtrar por categoría">
+        <div className="scrollbar-none -mx-4 flex sm:-mx-6 gap-2 overflow-x-auto px-4 sm:px-6 lg:mx-0 lg:flex-wrap lg:px-0" role="toolbar" aria-label="Filtrar por categoría">
           {chips.map((c) => (
             <button
               key={c.slug}
@@ -208,7 +208,7 @@ function Rail({
   return (
     <section
       aria-labelledby={`${id}-title`}
-      className={cn("flex flex-col gap-3", tone === "accent" && "-mx-4 bg-accent/60 px-4 py-5 lg:mx-0 lg:rounded-xl lg:px-5")}
+      className={cn("flex flex-col gap-3", tone === "accent" && "-mx-4 bg-accent/60 px-4 py-5 sm:-mx-6 sm:px-6 lg:mx-0 lg:rounded-xl lg:px-5")}
     >
       <div className="flex items-end justify-between gap-3">
         <div>
@@ -223,7 +223,7 @@ function Rail({
           </Button>
         )}
       </div>
-      <ul className="scrollbar-none -mx-4 flex snap-x gap-3 overflow-x-auto px-4 pb-1 lg:mx-0 lg:px-0">
+      <ul className="scrollbar-none -mx-4 flex sm:-mx-6 snap-x gap-3 overflow-x-auto px-4 pb-1 sm:px-6 lg:mx-0 lg:px-0">
         {products.map((p) => (
           <li key={p.id} className="snap-start">
             <ProductCard product={p} variant="rail" />
@@ -245,7 +245,7 @@ const ANNOUNCEMENT_ICONS = { "badge-check": BadgeCheck, tag: Tag, truck: Truck }
 function Announcements({ items }: { items: Announcement[] }) {
   if (items.length === 0) return null
   return (
-    <section aria-label="Comunicados de la semana" className="scrollbar-none -mx-4 flex snap-x gap-3 overflow-x-auto px-4 lg:mx-0 lg:px-0">
+    <section aria-label="Comunicados de la semana" className="scrollbar-none -mx-4 flex sm:-mx-6 snap-x gap-3 overflow-x-auto px-4 sm:px-6 lg:mx-0 lg:px-0">
       {items.map((a) => {
         const Icon = ANNOUNCEMENT_ICONS[a.icon as keyof typeof ANNOUNCEMENT_ICONS] ?? BadgeCheck
         return (
