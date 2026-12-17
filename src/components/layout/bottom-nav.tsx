@@ -1,5 +1,7 @@
 "use client"
 
+/** Navegación inferior móvil de la tienda. */
+
 import Link from "next/link"
 import { usePathname } from "next/navigation"
 import { cn } from "@/lib/utils"

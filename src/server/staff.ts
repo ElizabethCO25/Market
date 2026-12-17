@@ -1,3 +1,5 @@
+/** Sesión del personal del panel: rol, nivel de MFA y paso pendiente del ingreso. Ver decisión 0008. */
+
 import "server-only"
 import { redirect } from "next/navigation"
 import type { Role } from "@/generated/prisma/client"
@@ -22,6 +24,7 @@ export type StaffSessionState =
   | { step: "mfa-verify"; staff: Staff }
   | { step: "ready"; staff: Staff }
 
+/** Error de acceso del personal (sin sesión, sin rol o sin MFA). `adminRun` lo convierte en mensaje. */
 export class StaffAuthError extends Error {
   constructor(message = "No tienes permisos para esta acción.") {
     super(message)
@@ -79,6 +82,7 @@ export async function requireStaff(min: StaffRole = "OPERADOR"): Promise<Staff> 
   return state.staff
 }
 
+/** true si la persona tiene al menos el rol pedido (ADMINISTRADORA incluye OPERADOR). */
 export function hasRole(staff: Staff, min: StaffRole): boolean {
   return RANK[staff.role] >= RANK[min]
 }

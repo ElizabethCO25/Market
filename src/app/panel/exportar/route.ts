@@ -1,3 +1,5 @@
+/** GET /panel/exportar: exporta pedidos a CSV (solo administración; queda auditado). */
+
 import { ORDER_STATUS_LABEL } from "@/domain/order-status"
 import { dbDateFromKey, formatLimaDateTime } from "@/domain/schedule"
 import { getDb, isDemoMode } from "@/server/db"

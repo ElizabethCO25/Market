@@ -1,5 +1,7 @@
 "use client"
 
+/** Asistente de carga masiva de precios: plantilla, validación, vista previa, aplicar y revertir. Ver decisión 0011. */
+
 import { Download, FileUp, TriangleAlert } from "lucide-react"
 import { useRouter } from "next/navigation"
 import { useRef, useState, useTransition } from "react"

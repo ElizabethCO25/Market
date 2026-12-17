@@ -1,5 +1,7 @@
 "use client"
 
+/** Tarjeta del cierre semanal de pedidos y la entrega del domingo. */
+
 import { CircleHelp, Clock, RefreshCw, Timer, Truck } from "lucide-react"
 import { formatPEN } from "@/domain/money"
 import { cutoffLabel, formatRemaining, limaParts, nextCutoff } from "@/domain/schedule"

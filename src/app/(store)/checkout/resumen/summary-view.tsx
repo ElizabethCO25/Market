@@ -1,5 +1,7 @@
 "use client"
 
+/** Resumen del pedido: canasta, saldo a favor, términos y registro del pedido (el servidor recalcula los montos). */
+
 import { CircleCheck } from "lucide-react"
 import Link from "next/link"
 import { useRouter } from "next/navigation"

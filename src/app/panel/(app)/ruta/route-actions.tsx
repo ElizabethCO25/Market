@@ -1,5 +1,7 @@
 "use client"
 
+/** Controles de la ruta y la compra: mover paradas, acciones por parada (WhatsApp), check de armado y notas de compra. */
+
 import { ArrowDown, ArrowUp, CircleAlert, MessageCircle, Wallet } from "lucide-react"
 import Link from "next/link"
 import { useState, useTransition } from "react"

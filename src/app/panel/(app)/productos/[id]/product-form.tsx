@@ -1,5 +1,7 @@
 "use client"
 
+/** Ficha de producto: datos, reglas de venta, precio, promoción, foto y visibilidad. */
+
 import { CircleCheck, ImageUp } from "lucide-react"
 import Image from "next/image"
 import { useRouter } from "next/navigation"

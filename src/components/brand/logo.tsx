@@ -1,3 +1,5 @@
+/** Logo e isotipo de la marca. */
+
 import Image from "next/image"
 import Link from "next/link"
 import { brand } from "@/config/brand"

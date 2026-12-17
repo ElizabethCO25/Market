@@ -1,5 +1,7 @@
 "use client"
 
+/** Cabecera desktop: marca, búsqueda, Mi perfil/Iniciar sesión y carrito. */
+
 import { PanelLeftClose, PanelLeftOpen, UserRound } from "lucide-react"
 import Link from "next/link"
 import { useViewer } from "@/features/gateway/provider"

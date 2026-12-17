@@ -1,3 +1,5 @@
+/** Panel → Pedidos fijos: listado, pausa y generación semanal manual. */
+
 import { Info, Pause, Repeat } from "lucide-react"
 import type { Metadata } from "next"
 import Link from "next/link"

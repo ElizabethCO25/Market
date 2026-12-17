@@ -1,3 +1,5 @@
+/** Layout raíz: fuentes, metadatos, avisos (toasts), GA4 y registro del service worker (PWA). */
+
 import type { Metadata, Viewport } from "next"
 import { Cormorant_Garamond, Montserrat } from "next/font/google"
 import { GoogleAnalytics } from "@/components/analytics/google-analytics"

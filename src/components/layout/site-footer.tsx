@@ -1,3 +1,5 @@
+/** Pie de página: información legal, contacto y Libro de Reclamaciones. */
+
 import { BookOpenText, Mail, MessageCircle, Phone } from "lucide-react"
 import Link from "next/link"
 import { Isotipo } from "@/components/brand/logo"

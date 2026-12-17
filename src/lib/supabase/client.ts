@@ -1,5 +1,7 @@
 "use client"
 
+/** Cliente de Supabase para el navegador (solo clave publicable). Se usa para Auth del lado del cliente. */
+
 import { createBrowserClient } from "@supabase/ssr"
 import type { SupabaseClient } from "@supabase/supabase-js"
 import { supabaseAnonKey, supabaseUrl } from "./config"

@@ -1,5 +1,7 @@
 "use client"
 
+/** Detalle de producto: elección de peso o unidades y agregado/actualización en el carrito. */
+
 import { Plus, Sparkles } from "lucide-react"
 import { useEffect, useState } from "react"
 import { useStore } from "@/components/store/store-provider"

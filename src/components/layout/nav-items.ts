@@ -1,3 +1,5 @@
+/** Ítems de navegación compartidos por el menú lateral y la navegación móvil. */
+
 import {
   BookOpenText,
   Gift,

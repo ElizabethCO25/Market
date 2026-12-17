@@ -1,5 +1,7 @@
 "use client"
 
+/** Formulario para resolver una incidencia (crédito, reembolso, reposición, rechazo o revisión). */
+
 import { useState, useTransition } from "react"
 import { toast } from "sonner"
 import { centsToInput, inputClass, MiniField } from "@/components/panel/form-bits"

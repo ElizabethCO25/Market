@@ -1,3 +1,5 @@
+/** Panel → Carga masiva de precios. */
+
 import { ArrowLeft } from "lucide-react"
 import type { Metadata } from "next"
 import Link from "next/link"

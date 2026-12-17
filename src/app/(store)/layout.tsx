@@ -1,3 +1,5 @@
+/** Layout de la tienda: cabeceras, menú lateral, navegación móvil, carrito y pie de página. */
+
 import { CartSheet } from "@/components/cart/cart-sheet"
 import { MobileCartBar } from "@/components/cart/mobile-cart-bar"
 import { ProductDialog } from "@/components/catalog/product-dialog"

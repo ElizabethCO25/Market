@@ -1,5 +1,7 @@
 "use client"
 
+/** Hook que estima el total semanal de un pedido fijo con los precios vigentes. */
+
 import { useMemo } from "react"
 import { useStore } from "@/components/store/store-provider"
 import { computeTotals } from "@/domain/pricing"

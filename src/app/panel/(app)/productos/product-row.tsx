@@ -1,5 +1,7 @@
 "use client"
 
+/** Fila editable de producto: precio, modo de venta, mínimo y agotado. */
+
 import { Pencil, Plus } from "lucide-react"
 import Image from "next/image"
 import Link from "next/link"

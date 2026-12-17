@@ -1,5 +1,10 @@
 "use client"
 
+/**
+ * Store del carrito (Zustand) persistido en localStorage (`market-cart`).
+ * Guarda el precio al agregar para avisar cambios; nunca se usa como precio final.
+ */
+
 import { create } from "zustand"
 import { createJSONStorage, persist } from "zustand/middleware"
 import type { QuantityMode } from "@/domain/quantity"

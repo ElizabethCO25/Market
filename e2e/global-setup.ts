@@ -1,3 +1,8 @@
+/**
+ * Preparación global de Playwright: crea las cuentas de prueba (cliente, operación y administración) en Supabase local,
+ * les asigna rol y reinicia el MFA de la administradora. Ver docs/operations/pruebas.md.
+ */
+
 import "dotenv/config"
 import { createClient } from "@supabase/supabase-js"
 import { Client } from "pg"

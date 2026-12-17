@@ -15,5 +15,7 @@ export async function run<T>(fn: () => Promise<ActionResult<T>>): Promise<Action
   }
 }
 
+/** Resultado exitoso de una Server Action. */
 export const ok = <T>(data: T): ActionResult<T> => ({ ok: true, data })
+/** Resultado fallido con mensaje para el usuario y código opcional. */
 export const fail = <T = never>(error: string, code?: string): ActionResult<T> => ({ ok: false, error, code })

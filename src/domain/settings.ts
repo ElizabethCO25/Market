@@ -27,6 +27,7 @@ export interface StoreSettings {
   districts: District[]
 }
 
+/** Distritos con cobertura regular (tarifa normal y envío gratis). */
 export const IN_ZONE_DISTRICTS: District[] = [
   { slug: "jesus-maria", name: "Jesús María", inZone: true },
   { slug: "san-isidro", name: "San Isidro", inZone: true },
@@ -36,12 +37,14 @@ export const IN_ZONE_DISTRICTS: District[] = [
   { slug: "san-borja", name: "San Borja", inZone: true },
 ]
 
+/** Opción "otro distrito": tarifa fuera de zona y cobertura a confirmar por WhatsApp. */
 export const OUT_OF_ZONE: District = {
   slug: "fuera-de-zona",
   name: "Otro distrito (fuera de zona)",
   inZone: false,
 }
 
+/** Valores iniciales de la configuración (se guardan en la tabla `configuracion`, clave `store`). */
 export const DEFAULT_SETTINGS: StoreSettings = {
   minOrderCents: 4900,
   deliveryFeeCents: 790,

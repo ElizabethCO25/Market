@@ -1,5 +1,7 @@
 "use client"
 
+/** Página de error global con opción de reintentar. */
+
 import { RefreshCw } from "lucide-react"
 import { Button } from "@/components/ui/button"
 

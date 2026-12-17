@@ -1,3 +1,5 @@
+/** Pruebas de dinero en céntimos: redondeo half-up, conversión desde soles y formato S/. */
+
 import { describe, expect, it } from "vitest"
 import { formatPEN, parseSoles, percentOf, roundHalfUp } from "../money"
 

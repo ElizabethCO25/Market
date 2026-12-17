@@ -1,3 +1,5 @@
+/** Panel → Reportes (solo administración): indicadores de la entrega y productos más vendidos. */
+
 import { Download } from "lucide-react"
 import type { Metadata } from "next"
 import { Suspense } from "react"

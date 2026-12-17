@@ -1,5 +1,10 @@
 "use server"
 
+/**
+ * Server Actions de la cuenta del cliente: perfil, direcciones, referidos, pedido fijo y eliminación de datos.
+ * Cada acción exige sesión (`requireProfile`) y filtra por el perfil del usuario.
+ */
+
 import { REFERRAL_REWARD_CENTS } from "@/domain/referral"
 import { addressSchema, firstIssue, inviteCodeSchema, profileSchema, standingOrderSchema } from "@/features/schemas"
 import type {
@@ -19,10 +24,12 @@ import { loadStoreSettings } from "../settings"
 import { applyInviteCodeTx, creditBalances, loadViewer, requireProfile } from "../viewer"
 import { fail, ok, run } from "./run"
 
+/** Sesión y perfil del cliente actual (null si no hay sesión). */
 export async function getViewerAction(): Promise<ActionResult<Viewer | null>> {
   return run(async () => ok(await loadViewer()))
 }
 
+/** Actualiza nombre y celular del perfil del cliente. */
 export async function updateProfileAction(input: ProfileInput): Promise<ActionResult> {
   return run(async () => {
     const parsed = profileSchema.safeParse(input)
@@ -33,6 +40,7 @@ export async function updateProfileAction(input: ProfileInput): Promise<ActionRe
   })
 }
 
+/** Direcciones del cliente, la predeterminada primero. */
 export async function listAddressesAction(): Promise<ActionResult<AddressDTO[]>> {
   return run(async () => {
     const profile = await requireProfile()
@@ -44,6 +52,7 @@ export async function listAddressesAction(): Promise<ActionResult<AddressDTO[]>>
   })
 }
 
+/** Crea o edita una dirección del cliente (solo propias). */
 export async function saveAddressAction(input: AddressInput): Promise<ActionResult> {
   return run(async () => {
     const parsed = addressSchema.safeParse(input)
@@ -69,6 +78,7 @@ export async function saveAddressAction(input: AddressInput): Promise<ActionResu
   })
 }
 
+/** Elimina una dirección del cliente (solo propias). */
 export async function deleteAddressAction(id: string): Promise<ActionResult> {
   return run(async () => {
     const profile = await requireProfile()
@@ -77,6 +87,7 @@ export async function deleteAddressAction(id: string): Promise<ActionResult> {
   })
 }
 
+/** Código personal, invitaciones y saldo ganado por referidos. */
 export async function getReferralsAction(): Promise<ActionResult<ReferralDTO>> {
   return run(async () => {
     const profile = await requireProfile()
@@ -108,6 +119,7 @@ export async function getReferralsAction(): Promise<ActionResult<ReferralDTO>> {
   })
 }
 
+/** Aplica un código de invitación a una cuenta que aún no tiene uno (límite 5 intentos / 10 min). */
 export async function applyInviteCodeAction(code: string): Promise<ActionResult> {
   return run(async () => {
     const parsed = inviteCodeSchema.safeParse(code)
@@ -134,6 +146,7 @@ export async function requestDataDeletionAction(): Promise<ActionResult> {
 
 const standingInclude = { items: true } as const
 
+/** Pedido fijo del cliente con su lista de productos. */
 export async function getStandingOrderAction(): Promise<ActionResult<StandingOrderDTO | null>> {
   return run(async () => {
     const profile = await requireProfile()
@@ -151,6 +164,7 @@ export async function getStandingOrderAction(): Promise<ActionResult<StandingOrd
   })
 }
 
+/** Crea o reemplaza la lista del pedido fijo (valida cantidades contra el catálogo). */
 export async function saveStandingOrderAction(input: SaveStandingOrderInput): Promise<ActionResult> {
   return run(async () => {
     const parsed = standingOrderSchema.safeParse(input)
@@ -186,6 +200,7 @@ export async function saveStandingOrderAction(input: SaveStandingOrderInput): Pr
   })
 }
 
+/** Pausa, reanuda, salta la próxima semana, confirma o elimina el pedido fijo. */
 export async function updateStandingOrderStateAction(
   change: "pause" | "resume" | "skip" | "unskip" | "confirm" | "delete",
 ): Promise<ActionResult> {

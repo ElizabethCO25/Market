@@ -1,5 +1,10 @@
 "use server"
 
+/**
+ * Server Actions de pedidos del cliente: listar, ver, registrar (recalcula todo en el servidor, idempotente,
+ * correlativo diario), reportar un problema y cancelar antes del cierre.
+ */
+
 import { buildOrderDraft, draftErrorMessage, type PricingProduct } from "@/domain/checkout"
 import { formatPEN } from "@/domain/money"
 import { canTransition } from "@/domain/order-status"
@@ -16,6 +21,7 @@ import { loadStoreSettings } from "../settings"
 import { creditBalances, requireProfile } from "../viewer"
 import { fail, ok, run } from "./run"
 
+/** Pedidos del cliente actual, más recientes primero. */
 export async function listOrdersAction(): Promise<ActionResult<OrderDTO[]>> {
   return run(async () => {
     const profile = await requireProfile()
@@ -29,6 +35,7 @@ export async function listOrdersAction(): Promise<ActionResult<OrderDTO[]>> {
   })
 }
 
+/** Un pedido del cliente actual por código (null si no existe o es de otra persona). */
 export async function getOrderAction(code: string): Promise<ActionResult<OrderDTO | null>> {
   return run(async () => {
     const profile = await requireProfile()
@@ -226,6 +233,7 @@ class DraftFailure extends Error {
   }
 }
 
+/** Registra un "Reportar un problema" sobre un pedido propio (límite 5 / 10 min). */
 export async function reportIncidentAction(input: ReportIncidentInput): Promise<ActionResult<{ number: number }>> {
   return run(async () => {
     const parsed = incidentSchema.safeParse(input)

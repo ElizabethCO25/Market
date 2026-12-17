@@ -1,5 +1,7 @@
 "use client"
 
+/** Respuesta a una hoja del Libro de Reclamaciones (se envía por correo) y cambio de estado. */
+
 import { useState, useTransition } from "react"
 import { toast } from "sonner"
 import { inputClass } from "@/components/panel/form-bits"

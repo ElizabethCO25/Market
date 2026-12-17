@@ -1,5 +1,7 @@
 "use client"
 
+/** Control +/− de cantidades. */
+
 import { Minus, Plus } from "lucide-react"
 import { cn } from "@/lib/utils"
 

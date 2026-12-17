@@ -1,3 +1,5 @@
+/** Piezas reutilizables para mostrar pedidos (líneas, totales, cantidades). */
+
 import { formatPEN } from "@/domain/money"
 import { formatGrams, formatQuantity, type QuantityMode, type SellMode } from "@/domain/quantity"
 import { cn } from "@/lib/utils"

@@ -7,6 +7,7 @@ import "server-only"
  */
 const buckets = new Map<string, { count: number; resetAt: number }>()
 
+/** Registra un intento para `key`; devuelve false si se superó `limit` dentro de la ventana `windowMs`. */
 export function rateLimit(key: string, limit: number, windowMs: number): boolean {
   const now = Date.now()
   const bucket = buckets.get(key)

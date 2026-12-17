@@ -1,5 +1,7 @@
 "use client"
 
+/** Implementación real de la puerta de datos: llama a las Server Actions y a Supabase Auth desde el navegador. */
+
 import type { AuthError } from "@supabase/supabase-js"
 import { getSupabaseBrowserClient } from "@/lib/supabase/client"
 import {
@@ -56,6 +58,7 @@ function authMessage(error: AuthError): string {
 
 const origin = () => window.location.origin
 
+/** Crea la puerta de datos real (Server Actions + Supabase Auth). */
 export function createRemoteGateway(): Gateway {
   const auth = () => getSupabaseBrowserClient().auth
   return {

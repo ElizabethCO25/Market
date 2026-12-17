@@ -1,3 +1,5 @@
+/** Envío de correos transaccionales (constancias y respuestas de reclamos). */
+
 import "server-only"
 import { brand } from "@/config/brand"
 

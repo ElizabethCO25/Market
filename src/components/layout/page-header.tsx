@@ -1,3 +1,5 @@
+/** Encabezado estándar de páginas de la tienda (título, descripción y volver). */
+
 import { ArrowLeft } from "lucide-react"
 import Link from "next/link"
 

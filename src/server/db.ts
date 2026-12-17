@@ -14,6 +14,7 @@ const globalForPrisma = globalThis as unknown as { prisma?: PrismaClient }
  */
 export const isDemoMode = !process.env.DATABASE_URL
 
+/** Cliente Prisma compartido. Lanza error si no hay `DATABASE_URL` (revisar `isDemoMode` antes). */
 export function getDb(): PrismaClient {
   if (globalForPrisma.prisma) return globalForPrisma.prisma
   const connectionString = process.env.DATABASE_URL

@@ -1,5 +1,7 @@
 "use client"
 
+/** Detalle de un pedido del cliente: línea de tiempo, productos, pagos, cancelar y pedir lo mismo. */
+
 import { CircleCheck, Headset, MapPin, MessageCircle, Repeat, Scale, TriangleAlert, Truck } from "lucide-react"
 import Link from "next/link"
 import { useSearchParams } from "next/navigation"

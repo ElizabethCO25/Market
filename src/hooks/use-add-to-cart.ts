@@ -1,5 +1,7 @@
 "use client"
 
+/** Hook para agregar al carrito con la cantidad mínima del producto, aviso y opción de deshacer. */
+
 import { toast } from "sonner"
 import { defaultMode, formatQuantity, minQuantity, type Quantity } from "@/domain/quantity"
 import { sellConfig } from "@/lib/product"
@@ -8,6 +10,7 @@ import type { CatalogProduct } from "@/server/catalog"
 import { useCart } from "@/stores/cart"
 import { useUI } from "@/stores/ui"
 
+/** Lógica de agregar al carrito: `quickAdd` (botón + de la tarjeta) y guardado con aviso; bloquea productos agotados. */
 export function useAddToCart() {
   const setItem = useCart((s) => s.setItem)
   const items = useCart((s) => s.items)

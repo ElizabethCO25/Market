@@ -1,3 +1,5 @@
+/** Manifest de la PWA (nombre, colores e íconos). Ver decisión 0012. */
+
 import type { MetadataRoute } from "next"
 
 import { brand } from "@/config/brand"

@@ -1,3 +1,5 @@
+/** Sesión del cliente: usuario autenticado, perfil, saldo a favor y aplicación de códigos de invitación. */
+
 import "server-only"
 import type { CreditBalances } from "@/domain/checkout"
 import { makeReferralCode, normalizeInviteCode, REFERRAL_REWARD_CENTS } from "@/domain/referral"
@@ -9,6 +11,7 @@ import { getDb } from "./db"
 
 type Tx = Prisma.TransactionClient
 
+/** Error de sesión del cliente: la acción requiere iniciar sesión. */
 export class AuthError extends Error {
   constructor() {
     super("Tu sesión expiró. Vuelve a iniciar sesión.")
@@ -128,6 +131,7 @@ export async function requireProfile() {
   return profile
 }
 
+/** Sesión del cliente con perfil y saldo a favor, o null si no hay sesión. */
 export async function loadViewer(): Promise<Viewer | null> {
   const user = await getAuthUser()
   if (!user) return null

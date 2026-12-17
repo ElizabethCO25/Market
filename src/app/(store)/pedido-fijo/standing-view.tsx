@@ -1,5 +1,7 @@
 "use client"
 
+/** Pedido fijo semanal del cliente: lista, pausar, saltar una semana, confirmar o eliminar. */
+
 import { CalendarOff, MapPin, MessageCircle, Plus, Search, ShoppingBasket, Trash2 } from "lucide-react"
 import { useMemo, useState } from "react"
 import { toast } from "sonner"

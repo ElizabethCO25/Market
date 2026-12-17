@@ -1,5 +1,7 @@
 "use client"
 
+/** Ruta /recuperar: recuperación de contraseña con código de 6 dígitos enviado por correo. */
+
 import { CircleCheck, MailCheck } from "lucide-react"
 import Link from "next/link"
 import { useState } from "react"

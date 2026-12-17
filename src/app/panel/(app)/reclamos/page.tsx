@@ -1,3 +1,5 @@
+/** Panel → Reclamos (solo administración): hojas, plazos y respuestas. */
+
 import { TriangleAlert } from "lucide-react"
 import type { Metadata } from "next"
 import Link from "next/link"

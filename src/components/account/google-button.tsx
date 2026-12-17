@@ -1,5 +1,7 @@
 "use client"
 
+/** Botón "Continuar con Google" (OAuth de Supabase). */
+
 import { useState } from "react"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"

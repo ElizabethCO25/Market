@@ -26,6 +26,7 @@ export async function proxy(request: NextRequest) {
   return response
 }
 
+/** Rutas donde corre el proxy (todo menos archivos estáticos, fotos e íconos). */
 export const config = {
   matcher: ["/((?!_next/static|_next/image|products/|brand/|icon|apple-icon|favicon.ico).*)"],
 }

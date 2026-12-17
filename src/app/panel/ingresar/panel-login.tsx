@@ -1,5 +1,7 @@
 "use client"
 
+/** Ingreso del personal en pasos: contraseña → enrolamiento MFA con QR (primera vez) → código TOTP. */
+
 import { ShieldCheck } from "lucide-react"
 import { useRouter, useSearchParams } from "next/navigation"
 import { useEffect, useState } from "react"

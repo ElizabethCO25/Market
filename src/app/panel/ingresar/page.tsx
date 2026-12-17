@@ -1,3 +1,5 @@
+/** Ruta /panel/ingresar: ingreso del personal. */
+
 import type { Metadata } from "next"
 import { Suspense } from "react"
 import { PanelLogin } from "./panel-login"

@@ -1,5 +1,7 @@
 "use client"
 
+/** Bienvenida de 4 pasos para la primera visita (cómo funciona y elección de distrito). */
+
 import { ArrowRight, Clock, Home, Truck, Wallet, type LucideIcon } from "lucide-react"
 import { useEffect, useState } from "react"
 import { Button } from "@/components/ui/button"

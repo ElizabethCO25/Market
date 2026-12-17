@@ -1,5 +1,10 @@
 "use client"
 
+/**
+ * Implementación demo de la puerta de datos: guarda cuentas, pedidos y reclamos en localStorage con las mismas
+ * reglas del dominio. Se usa en la vista previa estática (GitHub Pages) sin servidor. Ver decisión 0007.
+ */
+
 import { buildOrderDraft, draftErrorMessage, type CreditBalances, type PricingProduct } from "@/domain/checkout"
 import { complaintCounterKey, complaintDueDate, formatSheetNumber } from "@/domain/complaint"
 import { formatPEN } from "@/domain/money"
@@ -30,8 +35,11 @@ import type { Gateway } from "./types"
  */
 
 export const DEMO_EMAIL = "demo@market.pe"
+/** Contraseña de la cuenta demo (solo vista previa estática). */
 export const DEMO_PASSWORD = "demo1234"
+/** Código de recuperación fijo del modo demo. */
 export const DEMO_RECOVERY_CODE = "123456"
+/** Código de invitación de ejemplo del modo demo. */
 export const DEMO_INVITE_CODE = "MKT-SOFIA15"
 
 interface DemoUser {
@@ -255,6 +263,7 @@ async function seed(settings: StoreSettings, catalog: Catalog): Promise<DemoDb> 
   }
 }
 
+/** Crea la puerta de datos demo sobre localStorage, con el catálogo y la configuración vigentes. */
 export function createDemoGateway(getContext: () => { catalog: Catalog; settings: StoreSettings }): Gateway {
   let cache: DemoDb | null = null
 

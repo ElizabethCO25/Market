@@ -1,3 +1,5 @@
+/** Lecturas del panel para el tablero de pedidos: fechas de entrega disponibles, listado filtrado y detalle. */
+
 import "server-only"
 import { dbDateFromKey, dbDateKey, limaDateKey, nextDeliveryDate } from "@/domain/schedule"
 import { ORDER_STATUSES, type OrderStatus } from "@/domain/order-status"
@@ -27,6 +29,7 @@ export async function deliveryDates(selected?: string) {
   return { keys, current, upcoming, settings }
 }
 
+/** Pedidos de una fecha de entrega con filtros de estado, distrito y búsqueda (código, cliente o celular). */
 export async function listAdminOrders(f: OrderFilters & { fecha: string }) {
   const where: Prisma.OrderWhereInput = { deliveryDate: dbDateFromKey(f.fecha) }
   if (f.distrito) where.districtSlug = f.distrito
@@ -60,6 +63,7 @@ export async function listAdminOrders(f: OrderFilters & { fecha: string }) {
   return { orders: estado ? all.filter((o) => o.status === estado) : all, counts, total: all.length, estado }
 }
 
+/** Detalle completo de un pedido para el panel (líneas, pagos, eventos, incidencias y cliente). */
 export async function getAdminOrder(code: string) {
   return getDb().order.findUnique({
     where: { code: code.slice(0, 20) },

@@ -1,3 +1,8 @@
+/**
+ * Contrato `Gateway`: todas las operaciones de cuenta y pedido que la UI del cliente puede pedir.
+ * Permite cambiar entre el backend real y el modo demo sin tocar los componentes.
+ */
+
 import type {
   ActionResult,
   AddressDTO,

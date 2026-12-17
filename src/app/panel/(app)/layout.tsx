@@ -1,3 +1,5 @@
+/** Layout del panel con sesión: menú lateral por rol, cabecera móvil y contenedor. */
+
 import { Suspense } from "react"
 import { Logo } from "@/components/brand/logo"
 import { PanelNav } from "@/components/panel/panel-nav"

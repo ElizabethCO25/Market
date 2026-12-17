@@ -4,7 +4,9 @@ import { z } from "zod"
 
 const trimmed = (max: number) => z.string().trim().max(max)
 
+/** Correo normalizado (minúsculas, sin espacios). */
 export const emailSchema = z.string().trim().toLowerCase().email("Ingresa un correo válido.").max(254)
+/** Contraseña: entre 8 y 72 caracteres (límite de bcrypt). */
 export const passwordSchema = z
   .string()
   .min(8, "La contraseña debe tener al menos 8 caracteres.")
@@ -16,6 +18,7 @@ export const phoneSchema = z
   .transform((v) => v.replace(/[\s-]/g, "").replace(/^\+?51(?=9\d{8}$)/, ""))
   .pipe(z.string().regex(/^9\d{8}$/, "Ingresa un celular de 9 dígitos."))
 
+/** Código de invitación normalizado (mayúsculas; solo letras, números y guiones; máx. 32). */
 export const inviteCodeSchema = z
   .string()
   .trim()
@@ -23,6 +26,7 @@ export const inviteCodeSchema = z
   .max(32)
   .regex(/^[A-Z0-9-]*$/, "El código solo puede tener letras, números y guiones.")
 
+/** Datos de registro de cuenta. */
 export const signUpSchema = z.object({
   email: emailSchema,
   password: passwordSchema,
@@ -30,11 +34,13 @@ export const signUpSchema = z.object({
   dataConsent: z.literal(true, { error: "Debes autorizar el tratamiento de datos para crear tu cuenta." }),
 })
 
+/** Datos editables del perfil. */
 export const profileSchema = z.object({
   fullName: trimmed(80).min(3, "Ingresa tu nombre y apellido."),
   phone: phoneSchema,
 })
 
+/** Dirección de entrega (distrito, dirección, referencia y contacto). */
 export const addressSchema = z.object({
   id: z.string().uuid().optional(),
   label: trimmed(40),
@@ -50,6 +56,10 @@ const requestedItemSchema = z.object({
   value: z.number().int().positive().max(20_000),
 })
 
+/**
+ * Lo único que el navegador envía al registrar un pedido: productos, cantidades, entrega y uso de saldo.
+ * Los montos nunca vienen del cliente.
+ */
 export const placeOrderSchema = z.object({
   idempotencyKey: z.string().uuid(),
   items: z.array(requestedItemSchema).min(1, "Tu canasta está vacía.").max(60),
@@ -64,6 +74,7 @@ export const placeOrderSchema = z.object({
   useCredits: z.object({ incidents: z.boolean(), referrals: z.boolean() }),
 })
 
+/** Reporte de un problema sobre un pedido. */
 export const incidentSchema = z.object({
   orderCode: z.string().min(1).max(20),
   type: z.enum(["PRODUCTO_FALTANTE", "PRODUCTO_DANADO", "DIFERENCIA_PESO", "PROBLEMA_ENTREGA"]),
@@ -72,6 +83,7 @@ export const incidentSchema = z.object({
   preferredResolution: z.enum(["CREDITO", "REEMBOLSO", "REPOSICION"]),
 })
 
+/** Lista del pedido fijo semanal. */
 export const standingOrderSchema = z.object({
   districtSlug: z.string().min(1, "Elige tu distrito."),
   addressLine: trimmed(160).min(6, "Ingresa tu dirección habitual."),
@@ -79,6 +91,7 @@ export const standingOrderSchema = z.object({
   items: z.array(requestedItemSchema).max(60),
 })
 
+/** Hoja del Libro de Reclamaciones (datos del consumidor, bien y detalle). */
 export const complaintSchema = z
   .object({
     kind: z.enum(["RECLAMO", "QUEJA"]),

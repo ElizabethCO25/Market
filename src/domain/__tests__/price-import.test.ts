@@ -1,3 +1,5 @@
+/** Pruebas del parser de la carga masiva de precios (CSV): cabeceras, errores, duplicados y alertas. */
+
 import { describe, expect, it } from "vitest"
 import { parsePriceCsv, type ImportProduct } from "../price-import"
 

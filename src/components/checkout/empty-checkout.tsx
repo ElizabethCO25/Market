@@ -1,3 +1,5 @@
+/** Estado vacío del checkout (carrito vacío o pedido no encontrado). */
+
 import { ShoppingBasket } from "lucide-react"
 import Link from "next/link"
 import { Button } from "@/components/ui/button"

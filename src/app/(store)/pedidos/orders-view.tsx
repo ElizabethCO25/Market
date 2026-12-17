@@ -1,5 +1,7 @@
 "use client"
 
+/** Listado de pedidos del cliente con estado y acceso al detalle. */
+
 import { ChevronRight, Repeat, ShoppingBasket } from "lucide-react"
 import Link from "next/link"
 import { useState } from "react"

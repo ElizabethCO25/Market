@@ -1,5 +1,7 @@
 "use client"
 
+/** Tarjeta de producto con agregado rápido y acceso al detalle. */
+
 import { Plus } from "lucide-react"
 import { formatQuantity, orderHint } from "@/domain/quantity"
 import { useAddToCart } from "@/hooks/use-add-to-cart"

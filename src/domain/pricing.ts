@@ -21,6 +21,7 @@ export interface OrderTotals {
   freeShipping: boolean
 }
 
+/** Costo de delivery: tarifa fuera de zona, o gratis/tarifa normal según el umbral de envío gratis. */
 export function deliveryFee(subtotalCents: Cents, district: Pick<District, "inZone"> | null, s: StoreSettings): Cents {
   if (district && !district.inZone) return s.outOfZoneFeeCents
   return subtotalCents >= s.freeShippingThresholdCents ? 0 : s.deliveryFeeCents

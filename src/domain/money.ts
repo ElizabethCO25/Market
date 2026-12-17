@@ -3,6 +3,7 @@
  */
 export type Cents = number
 
+/** Valida que el monto sea un entero de céntimos ≥ 0; lanza error si no. */
 export function assertCents(value: number): Cents {
   if (!Number.isInteger(value)) {
     throw new Error(`Monto inválido: ${value} no es un entero en céntimos`)

@@ -1,3 +1,5 @@
+/** Estado de carga de las rutas de la tienda. */
+
 import { Skeleton } from "@/components/ui/skeleton"
 
 export default function Loading() {

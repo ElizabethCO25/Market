@@ -1,5 +1,10 @@
 "use server"
 
+/**
+ * Server Actions del panel sobre pedidos: adelanto, cambios de estado, pagos y total final.
+ * Las transiciones usan bloqueo optimista para que dos personas no pisen el mismo pedido.
+ */
+
 import { refresh } from "next/cache"
 import { z } from "zod"
 import { parseSoles } from "@/domain/money"

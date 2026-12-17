@@ -1,5 +1,7 @@
 "use client"
 
+/** Selector de distrito de entrega (en zona o fuera de zona). */
+
 import { Check, MapPin } from "lucide-react"
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet"
 import { formatPEN } from "@/domain/money"

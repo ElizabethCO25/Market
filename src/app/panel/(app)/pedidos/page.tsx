@@ -1,3 +1,5 @@
+/** Panel → Pedidos (pantalla de inicio del panel). */
+
 import type { Metadata } from "next"
 import { Suspense } from "react"
 import { PanelPageSkeleton } from "@/components/panel/page-skeleton"

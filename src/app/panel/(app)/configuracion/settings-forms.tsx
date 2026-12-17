@@ -1,5 +1,7 @@
 "use client"
 
+/** Formularios de configuración de reglas y de alta/baja de personal. */
+
 import { UserPlus } from "lucide-react"
 import { useState, useTransition } from "react"
 import { toast } from "sonner"

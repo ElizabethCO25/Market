@@ -1,3 +1,5 @@
+/** Encabezado de los pasos del checkout con barra de progreso. */
+
 import { ArrowLeft } from "lucide-react"
 import Link from "next/link"
 

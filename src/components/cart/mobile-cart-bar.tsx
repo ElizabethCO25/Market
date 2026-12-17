@@ -1,5 +1,7 @@
 "use client"
 
+/** Barra inferior móvil con el total del carrito. */
+
 import { ShoppingBag } from "lucide-react"
 import { usePathname } from "next/navigation"
 import { formatPEN } from "@/domain/money"

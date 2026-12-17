@@ -1,5 +1,7 @@
 "use client"
 
+/** Preferencias del dispositivo: distrito elegido, bienvenida vista y menú lateral abierto/cerrado. */
+
 import { create } from "zustand"
 import { createJSONStorage, persist } from "zustand/middleware"
 
@@ -12,6 +14,7 @@ interface PreferencesState {
   toggleSidebar: () => void
 }
 
+/** Store de preferencias del dispositivo (localStorage). */
 export const usePreferences = create<PreferencesState>()(
   persist(
     (set) => ({

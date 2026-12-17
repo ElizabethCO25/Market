@@ -1,5 +1,7 @@
 "use client"
 
+/** Hook que calcula la vista previa del pedido (totales, mínimo, delivery) con las reglas de `src/domain/checkout`. */
+
 import { useMemo } from "react"
 import { buildOrderDraft, NO_CREDITS, type CreditBalances, type PricingProduct } from "@/domain/checkout"
 import { useStore } from "@/components/store/store-provider"

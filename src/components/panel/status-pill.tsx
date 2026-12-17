@@ -1,3 +1,5 @@
+/** Etiquetas de estado y etiquetas genéricas del panel. */
+
 import { CircleCheck, CircleX, Hourglass, Package, Truck, Wallet } from "lucide-react"
 import { ORDER_STATUS_LABEL, type OrderStatus } from "@/domain/order-status"
 import { cn } from "@/lib/utils"

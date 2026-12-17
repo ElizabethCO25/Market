@@ -1,5 +1,7 @@
 "use client"
 
+/** Reportar un problema de un pedido: tipo, productos afectados, detalle y solución preferida. */
+
 import { CircleCheck, MessageCircle } from "lucide-react"
 import Link from "next/link"
 import { useSearchParams } from "next/navigation"

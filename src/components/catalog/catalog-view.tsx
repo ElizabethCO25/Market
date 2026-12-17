@@ -1,5 +1,7 @@
 "use client"
 
+/** Vista del catálogo: búsqueda, categorías, carruseles y grilla de productos. */
+
 import { BadgeCheck, SearchX, Tag, Truck } from "lucide-react"
 import { useDeferredValue, useEffect, useMemo, useRef, useState } from "react"
 import { useStore } from "@/components/store/store-provider"

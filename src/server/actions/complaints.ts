@@ -1,5 +1,7 @@
 "use server"
 
+/** Server Action del Libro de Reclamaciones (sin cuenta): valida, asigna número de hoja, guarda y envía constancia. */
+
 import { headers } from "next/headers"
 import { brand } from "@/config/brand"
 import { complaintCounterKey, complaintDueDate, formatSheetNumber } from "@/domain/complaint"

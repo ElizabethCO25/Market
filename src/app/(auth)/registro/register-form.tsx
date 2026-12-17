@@ -1,5 +1,7 @@
 "use client"
 
+/** Formulario de registro: datos, consentimiento de datos personales y código de invitación opcional. */
+
 import { CircleCheck, Gift, MailCheck } from "lucide-react"
 import Link from "next/link"
 import { useRouter, useSearchParams } from "next/navigation"

@@ -25,6 +25,7 @@ declare global {
   }
 }
 
+/** Envía un evento a GA4 si está cargado; no hace nada sin `NEXT_PUBLIC_GA_ID`. Nunca enviar datos personales. */
 export function track(event: AnalyticsEvent, params: Record<string, string | number | boolean> = {}) {
   if (typeof window === "undefined") return
   window.gtag?.("event", event, params)

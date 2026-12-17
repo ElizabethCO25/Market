@@ -3,6 +3,7 @@ import { cacheLife, cacheTag } from "next/cache"
 import { DEFAULT_SETTINGS, type StoreSettings } from "@/domain/settings"
 import { getDb, isDemoMode } from "./db"
 
+/** Etiqueta de caché de la configuración; se invalida al guardar desde el panel. */
 export const SETTINGS_TAG = "settings"
 
 /** Configuración de la tienda: valores guardados en BD sobre los valores por defecto. */

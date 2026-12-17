@@ -1,5 +1,7 @@
 "use client"
 
+/** Hook de "Pedir lo mismo": vuelve a cargar al carrito los productos de un pedido anterior que sigan disponibles. */
+
 import { toast } from "sonner"
 import { useStore } from "@/components/store/store-provider"
 import { isValidQuantity } from "@/domain/quantity"

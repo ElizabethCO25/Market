@@ -1,3 +1,5 @@
+/** Etiquetas visibles de los tipos y soluciones de incidencias ("Reportar un problema"). */
+
 import { Leaf, Package, Scale, Truck, type LucideIcon } from "lucide-react"
 import type { IncidentResolution, IncidentType } from "@/features/types"
 

@@ -1,3 +1,5 @@
+/** Ruta /pedidos. */
+
 import type { Metadata } from "next"
 import { OrdersPage } from "./orders-view"
 

@@ -1,5 +1,10 @@
 "use server"
 
+/**
+ * Server Actions del panel sobre productos y precios: edición rápida, ficha completa, fotos,
+ * y carga masiva CSV (validar, aplicar, revertir). Cada cambio de precio guarda historial e invalida el catálogo.
+ */
+
 import { refresh, updateTag } from "next/cache"
 import { z } from "zod"
 import { parseSoles } from "@/domain/money"

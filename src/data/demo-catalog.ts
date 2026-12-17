@@ -34,6 +34,7 @@ export function demoCatalog(): Catalog {
   }
 }
 
+/** Textos legales demo con la forma que devuelve `getLegalDocuments()` (modo sin base de datos). */
 export function demoLegalDocuments() {
   return LEGAL_DOCUMENTS.map((d) => ({ ...d, updatedAt: new Date("2026-12-17T12:30:00.000Z") }))
 }

@@ -1,9 +1,15 @@
+/**
+ * Lectura cacheada del catálogo (categorías, productos, comunicados) y de los textos legales.
+ * Se invalida con la etiqueta `catalog` cuando el panel cambia precios o productos.
+ */
+
 import "server-only"
 import { cacheLife, cacheTag } from "next/cache"
 import type { SellMode } from "@/domain/quantity"
 import { demoCatalog, demoLegalDocuments } from "@/data/demo-catalog"
 import { getDb, isDemoMode } from "./db"
 
+/** Etiqueta de caché del catálogo; el panel la invalida con `updateTag` al cambiar precios o productos. */
 export const CATALOG_TAG = "catalog"
 
 export interface CatalogCategory {
@@ -112,6 +118,7 @@ export async function getCatalog(): Promise<Catalog> {
   }
 }
 
+/** Textos legales vigentes (cacheados). */
 export async function getLegalDocuments() {
   "use cache"
   cacheLife("hours")

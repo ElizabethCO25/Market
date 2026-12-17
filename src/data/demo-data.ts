@@ -31,6 +31,7 @@ type Row = {
 
 const GENERIC = "Producto fresco seleccionado para entrega semanal el domingo."
 
+/** Catálogo demo de 50 productos (seed y modo demo). Precios en céntimos. */
 export const PRODUCTS: Row[] = [
   { name: "Palta fuerte", category: "frutas", unitLabel: "Por kilo", unitShort: "kg", price: 1190, origin: "Valle de Mala, Lima", description: "Paltas seleccionadas en punto medio de maduración para durar toda la semana.", sellMode: "BOTH", unitWeightGrams: 250, frequent: true, image: "/products/palta-fuerte.webp" },
   { name: "Tomate italiano", category: "verduras", unitLabel: "Por kilo", unitShort: "kg", price: 650, origin: "Huaral, Lima", description: "Tomates firmes y jugosos, ideales para ensaladas y aderezos diarios.", sellMode: "BOTH", unitWeightGrams: 150, frequent: true, image: "/products/tomate-italiano.webp" },
@@ -84,6 +85,7 @@ export const PRODUCTS: Row[] = [
   { name: "Kion fresco", category: "tuberculos", unitLabel: "Por kilo", unitShort: "kg", price: 950, origin: "Chanchamayo" },
 ]
 
+/** Convierte un nombre en slug URL-seguro (minúsculas, sin tildes, guiones). */
 export function slugify(text: string): string {
   return text
     .normalize("NFD")
@@ -93,6 +95,7 @@ export function slugify(text: string): string {
     .replace(/(^-|-$)/g, "")
 }
 
+/** Traduce una fila demo al formato de creación de producto de Prisma (aplica valores por defecto). */
 export function toProductInput(row: Row, index: number) {
   const sellMode = row.sellMode ?? (row.unitShort === "kg" ? "KG" : "UNIT")
   const byWeight = sellMode !== "UNIT"
@@ -118,12 +121,14 @@ export function toProductInput(row: Row, index: number) {
   } as const
 }
 
+/** Comunicados demo que se muestran en el catálogo. */
 export const ANNOUNCEMENTS = [
   { eyebrow: "Comunicado semanal", title: "Cosecha fresca de Mala y Cañete", body: "Entrega el domingo 8:00 a 12:00 h.", icon: "badge-check", tone: "primary", sortOrder: 1 },
   { eyebrow: "Precio especial", title: "Hasta 15 % en fruta de temporada", body: "Válido hasta el cierre del viernes.", icon: "tag", tone: "marfil", sortOrder: 2 },
   { eyebrow: "Envío sin costo", title: "Gratis desde S/ 149,00", body: "En los 6 distritos de cobertura.", icon: "truck", tone: "accent", sortOrder: 3 },
 ]
 
+/** Textos legales demo (términos, privacidad, cancelaciones); editables luego en la base. */
 export const LEGAL_DOCUMENTS = [
   {
     slug: "terminos",

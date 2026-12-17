@@ -1,3 +1,8 @@
+/**
+ * Armado del borrador de pedido a partir del carrito. Es la regla central del checkout y la usan
+ * tanto la vista previa del navegador como el servidor al registrar (el servidor siempre recalcula).
+ */
+
 import type { Cents } from "./money"
 import { computeTotals, type OrderTotals } from "./pricing"
 import {
@@ -34,6 +39,7 @@ export interface CreditBalances {
   referrals: Cents
 }
 
+/** Saldo a favor vacío (cliente sin incidencias ni referidos). */
 export const NO_CREDITS: CreditBalances = { incidents: 0, referrals: 0 }
 
 export interface DraftLine {
@@ -69,6 +75,7 @@ export type DraftError =
 
 export type DraftResult = { ok: true; draft: OrderDraft } | { ok: false; error: DraftError }
 
+/** Máximo de productos distintos por pedido (protege al servidor de carritos abusivos). */
 export const MAX_LINES_PER_ORDER = 60
 
 /** Reparte el saldo aplicado entre los orígenes: primero incidencias, luego referidos. */
@@ -163,6 +170,7 @@ export function buildOrderDraft(input: {
   }
 }
 
+/** Mensaje claro en español para cada error del borrador de pedido. */
 export function draftErrorMessage(error: DraftError): string {
   switch (error.code) {
     case "EMPTY":

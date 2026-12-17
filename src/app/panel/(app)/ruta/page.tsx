@@ -1,3 +1,5 @@
+/** Panel → Lista de compra del sábado y ruta del domingo. */
+
 import { TriangleAlert } from "lucide-react"
 import type { Metadata } from "next"
 import { Suspense } from "react"

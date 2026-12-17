@@ -27,28 +27,34 @@ export interface Quantity {
   value: number
 }
 
+/** Modos de cantidad que admite un producto (peso, unidades o ambos). */
 export function allowedModes(config: Pick<SellConfig, "sellMode">): QuantityMode[] {
   if (config.sellMode === "KG") return ["kg"]
   if (config.sellMode === "UNIT") return ["unit"]
   return ["kg", "unit"]
 }
 
+/** Modo de cantidad inicial al agregar el producto. */
 export function defaultMode(config: Pick<SellConfig, "sellMode">): QuantityMode {
   return config.sellMode === "UNIT" ? "unit" : "kg"
 }
 
+/** Cantidad mínima en el modo elegido (gramos o unidades). */
 export function minQuantity(config: SellConfig, mode: QuantityMode): number {
   return mode === "kg" ? config.minGrams : 1
 }
 
+/** Incremento del control +/− en el modo elegido. */
 export function stepQuantity(config: SellConfig, mode: QuantityMode): number {
   return mode === "kg" ? config.stepGrams : 1
 }
 
 /** Máximo razonable por línea para evitar errores de tipeo/abuso. */
 export const MAX_GRAMS_PER_LINE = 20_000
+/** Máximo de unidades por línea de pedido. */
 export const MAX_UNITS_PER_LINE = 50
 
+/** Valida mínimo, incremento y máximo de una cantidad para el producto. */
 export function isValidQuantity(config: SellConfig, q: Quantity): boolean {
   if (!allowedModes(config).includes(q.mode)) return false
   if (!Number.isInteger(q.value)) return false
@@ -83,6 +89,7 @@ export function lineSubtotal(config: SellConfig, q: Quantity, priceCents = confi
   return roundHalfUp((priceCents * grams) / 1000)
 }
 
+/** Formatea gramos para mostrar (500 g, 1,5 kg). */
 export function formatGrams(grams: number): string {
   if (grams < 1000) return `${grams} g`
   const kg = grams / 1000
@@ -90,6 +97,7 @@ export function formatGrams(grams: number): string {
   return `${text.replace(".", ",")} kg`
 }
 
+/** Formatea una cantidad en su modo (peso o unidades) para mostrar. */
 export function formatQuantity(q: Quantity, unitShort = "ud"): string {
   if (q.mode === "kg") return formatGrams(q.value)
   if (unitShort === "ud" || unitShort === "und") return `${q.value} ${q.value === 1 ? "ud" : "uds"}`

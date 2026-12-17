@@ -1,5 +1,7 @@
 "use client"
 
+/** Campo de contraseña con botón para mostrar u ocultar. */
+
 import { Eye, EyeOff } from "lucide-react"
 import { useState } from "react"
 import { Input } from "@/components/ui/input"

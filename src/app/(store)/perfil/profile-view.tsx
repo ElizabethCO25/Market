@@ -1,5 +1,7 @@
 "use client"
 
+/** Mi perfil: datos, direcciones, saldo a favor, cierre de sesión y solicitud de eliminación de datos. */
+
 import { BookOpen, CalendarSync, ChevronRight, Gift, Info, LogOut, MapPin, MessageCircle, Pencil, Star, Trash2, UserX } from "lucide-react"
 import Link from "next/link"
 import { useRouter } from "next/navigation"

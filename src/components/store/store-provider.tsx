@@ -1,5 +1,7 @@
 "use client"
 
+/** Proveedor de la tienda: catálogo, configuración y puerta de datos disponibles para la UI cliente. */
+
 import { createContext, useContext, useMemo } from "react"
 import type { StoreSettings } from "@/domain/settings"
 import type { Catalog, CatalogProduct } from "@/server/catalog"

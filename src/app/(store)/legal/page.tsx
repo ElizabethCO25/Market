@@ -1,3 +1,5 @@
+/** Ruta /legal: términos, privacidad y cancelaciones (textos editables en la base). */
+
 import { BookOpenText, ChevronRight } from "lucide-react"
 import type { Metadata } from "next"
 import Link from "next/link"

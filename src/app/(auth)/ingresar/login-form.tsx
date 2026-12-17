@@ -1,5 +1,7 @@
 "use client"
 
+/** Formulario de ingreso del cliente (correo + contraseña o Google). Respeta el parámetro `next` para volver al checkout. */
+
 import Link from "next/link"
 import { useRouter, useSearchParams } from "next/navigation"
 import { useState } from "react"

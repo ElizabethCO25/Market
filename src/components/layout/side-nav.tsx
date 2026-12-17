@@ -1,5 +1,7 @@
 "use client"
 
+/** Menú lateral colapsable de la tienda con distrito y ventana de entrega. */
+
 import { MapPin, Truck } from "lucide-react"
 import Link from "next/link"
 import { usePathname } from "next/navigation"

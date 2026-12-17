@@ -1,5 +1,7 @@
 "use client"
 
+/** Tarjeta resumen del pedido fijo: estado, próxima entrega y total estimado. */
+
 import { CalendarSync, ChevronRight } from "lucide-react"
 import Link from "next/link"
 import { useStore } from "@/components/store/store-provider"

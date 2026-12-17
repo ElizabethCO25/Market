@@ -1,3 +1,5 @@
+/** Ruta /perfil. */
+
 import type { Metadata } from "next"
 import { ProfilePage } from "./profile-view"
 

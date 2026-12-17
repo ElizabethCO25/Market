@@ -1,3 +1,5 @@
+/** Panel → Productos y precios: tabla con edición rápida y filtros. */
+
 import { FileUp, Plus } from "lucide-react"
 import type { Metadata } from "next"
 import Link from "next/link"

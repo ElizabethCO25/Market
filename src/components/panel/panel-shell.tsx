@@ -1,5 +1,7 @@
 "use client"
 
+/** Contexto del panel para abrir y cerrar el menú en móvil. */
+
 import { createContext, useContext, useState } from "react"
 import { cn } from "@/lib/utils"
 

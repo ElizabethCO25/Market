@@ -1,3 +1,8 @@
+/**
+ * Seed idempotente: categorías, 50 productos demo, configuración inicial, comunicados y textos legales.
+ * Uso: `npm run db:seed`. Los datos viven en `src/data/demo-data.ts` (compartidos con el modo demo).
+ */
+
 import "dotenv/config"
 import { PrismaPg } from "@prisma/adapter-pg"
 import { PrismaClient } from "../src/generated/prisma/client"

@@ -1,5 +1,7 @@
 "use client"
 
+/** Formulario del Libro de Reclamaciones virtual (consumidor, bien contratado y detalle) con comprobante PDF. */
+
 import { CircleCheck, FileDown } from "lucide-react"
 import { useState } from "react"
 import { toast } from "sonner"

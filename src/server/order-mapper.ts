@@ -1,8 +1,11 @@
+/** Conversión de pedidos de Prisma al DTO que consume la UI del cliente. */
+
 import "server-only"
 import { fromDbDate } from "@/domain/schedule"
 import type { OrderDTO } from "@/features/types"
 import type { Prisma } from "@/generated/prisma/client"
 
+/** Relaciones que se cargan junto al pedido para armar el DTO. */
 export const orderInclude = {
   lines: { orderBy: { productName: "asc" } },
   events: { orderBy: { createdAt: "asc" } },
@@ -13,6 +16,7 @@ export const orderInclude = {
 
 type OrderWithRelations = Prisma.OrderGetPayload<{ include: typeof orderInclude }>
 
+/** Convierte un pedido de Prisma en el DTO del cliente (montos en céntimos, fechas ISO). */
 export function toOrderDTO(o: OrderWithRelations): OrderDTO {
   const used = (reason: "REFERIDO" | "OTHER") =>
     -o.credits

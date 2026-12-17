@@ -22,6 +22,7 @@ export interface LimaDateParts {
   minute: number
 }
 
+/** Descompone una fecha UTC en sus partes en hora de Lima (UTC−5 fija, sin horario de verano). */
 export function limaParts(date: Date): LimaDateParts {
   const w = toLimaWall(date)
   return {
@@ -52,6 +53,7 @@ export function deliveryDateForCutoff(cutoff: Date, s: Pick<StoreSettings, "deli
   return fromLimaWall(new Date(midnight + daysAhead * DAY_MS))
 }
 
+/** Fecha de la próxima entrega para un pedido hecho en `now` (respeta el cierre semanal). */
 export function nextDeliveryDate(now: Date, s: StoreSettings): Date {
   return deliveryDateForCutoff(nextCutoff(now, s), s)
 }
@@ -70,10 +72,12 @@ export function formatRemaining(from: Date, to: Date): string {
 const WEEKDAYS_SHORT = ["dom", "lun", "mar", "mié", "jue", "vie", "sáb"]
 const WEEKDAYS = ["domingo", "lunes", "martes", "miércoles", "jueves", "viernes", "sábado"]
 
+/** Nombre corto del día de la semana (0 = domingo). */
 export function weekdayShort(weekday: number): string {
   return WEEKDAYS_SHORT[weekday] ?? ""
 }
 
+/** Nombre completo del día de la semana (0 = domingo). */
 export function weekdayName(weekday: number): string {
   return WEEKDAYS[weekday] ?? ""
 }

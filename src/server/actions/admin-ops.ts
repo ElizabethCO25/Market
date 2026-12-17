@@ -1,5 +1,10 @@
 "use server"
 
+/**
+ * Server Actions del panel para operación y administración: pedidos fijos, ruta, lista de compra,
+ * configuración, personal, reclamos e incidencias. Todas pasan por `adminRun` (rol, MFA, límite y auditoría).
+ */
+
 import { refresh, updateTag } from "next/cache"
 import { z } from "zod"
 import { parseSoles } from "@/domain/money"
@@ -124,6 +129,7 @@ const settingsSchema = z.object({
   supportHours: z.string().trim().min(3).max(80),
 })
 
+/** Guarda las reglas de venta y envío (solo administración) e invalida la caché de configuración. */
 export async function saveSettingsAction(input: z.input<typeof settingsSchema>): Promise<ActionResult> {
   return adminRun("ADMINISTRADORA", async (staff) => {
     const parsed = settingsSchema.safeParse(input)
@@ -227,6 +233,7 @@ export async function respondComplaintAction(input: z.input<typeof responseSchem
   })
 }
 
+/** Cambia el estado de una hoja de reclamación (en atención o cerrada). */
 export async function setComplaintStatusAction(id: string, status: "EN_ATENCION" | "CERRADO"): Promise<ActionResult> {
   return adminRun("ADMINISTRADORA", async (staff) => {
     const cid = z.uuid().parse(id)

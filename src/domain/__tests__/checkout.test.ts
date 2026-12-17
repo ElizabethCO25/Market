@@ -1,3 +1,5 @@
+/** Pruebas de `buildOrderDraft`: mínimo, delivery, saldo a favor, agotados y cantidades inválidas. */
+
 import { describe, expect, it } from "vitest"
 import { allocateCredits, buildOrderDraft, type PricingProduct } from "../checkout"
 import { DEFAULT_SETTINGS } from "../settings"

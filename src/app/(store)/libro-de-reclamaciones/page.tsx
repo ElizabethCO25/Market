@@ -1,3 +1,5 @@
+/** Ruta /libro-de-reclamaciones. */
+
 import type { Metadata } from "next"
 import { ComplaintForm } from "./complaint-form"
 

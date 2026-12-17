@@ -1,3 +1,5 @@
+/** Ruta /registro: creación de cuenta del cliente. */
+
 import type { Metadata } from "next"
 import { Suspense } from "react"
 import { RegisterForm } from "./register-form"

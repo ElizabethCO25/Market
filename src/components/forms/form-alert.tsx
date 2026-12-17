@@ -1,3 +1,5 @@
+/** Mensaje de error o aviso de un formulario. */
+
 import { CircleAlert, CircleCheck } from "lucide-react"
 import { cn } from "@/lib/utils"
 

@@ -1,3 +1,5 @@
+/** Esqueleto de carga de las pantallas del panel. */
+
 import { Skeleton } from "@/components/ui/skeleton"
 
 export function PanelPageSkeleton() {

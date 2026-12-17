@@ -1,5 +1,7 @@
 "use client"
 
+/** Acciones sobre un pedido en el panel: adelanto, estados, pagos, total final, cancelar y WhatsApp. */
+
 import { Info } from "lucide-react"
 import { useState, useTransition } from "react"
 import { toast } from "sonner"

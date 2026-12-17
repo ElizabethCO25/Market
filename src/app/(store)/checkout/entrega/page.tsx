@@ -1,3 +1,5 @@
+/** Ruta /checkout/entrega (paso 1 de 2). */
+
 import type { Metadata } from "next"
 import { DeliveryPage } from "./delivery-form"
 

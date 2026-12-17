@@ -16,12 +16,14 @@ export const brand = {
   legalAddress: process.env.NEXT_PUBLIC_LEGAL_ADDRESS || "Av. Pardo y Aliaga 640, San Isidro, Lima",
 } as const
 
+/** Formatea un número internacional peruano para mostrarlo: 51999000111 → +51 999 000 111. */
 export function formatPhone(number: string): string {
   // 51999000111 → +51 999 000 111
   const m = number.match(/^(\d{2})(\d{3})(\d{3})(\d{3})$/)
   return m ? `+${m[1]} ${m[2]} ${m[3]} ${m[4]}` : `+${number}`
 }
 
+/** Enlace `wa.me` al WhatsApp del negocio, con mensaje prearmado opcional. */
 export function whatsappUrl(message?: string): string {
   const base = `https://wa.me/${brand.whatsappNumber}`
   return message ? `${base}?text=${encodeURIComponent(message)}` : base

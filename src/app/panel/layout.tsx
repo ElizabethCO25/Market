@@ -1,3 +1,5 @@
+/** Layout raíz del panel: metadatos `noindex`. */
+
 import type { Metadata } from "next"
 
 export const metadata: Metadata = {

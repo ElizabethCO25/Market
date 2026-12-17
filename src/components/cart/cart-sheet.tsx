@@ -1,5 +1,7 @@
 "use client"
 
+/** Carrito en panel lateral: líneas, cantidades, avisos, mínimo y paso al checkout. */
+
 import { AlertTriangle, ShoppingBasket, Trash2 } from "lucide-react"
 import Link from "next/link"
 import { useEffect } from "react"

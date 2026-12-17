@@ -1,3 +1,5 @@
+/** Ruta /checkout/registrado: confirmación del pedido registrado. */
+
 import type { Metadata } from "next"
 import { Suspense } from "react"
 import { RegisteredPage } from "./registered-view"

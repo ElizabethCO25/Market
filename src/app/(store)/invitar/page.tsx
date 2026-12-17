@@ -1,3 +1,5 @@
+/** Ruta /invitar. */
+
 import type { Metadata } from "next"
 import { InvitePage } from "./invite-view"
 

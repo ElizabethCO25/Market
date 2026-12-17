@@ -9,4 +9,5 @@ export function whatsappOrderMessage(o: OrderDTO, intent: "adelanto" | "ayuda" =
   return `Hola, registré el pedido ${o.code} para el ${formatLimaShortDay(new Date(o.deliveryDate))}. Total estimado ${formatPEN(o.totalCents)}, adelanto ${formatPEN(o.advanceCents)}. Quisiera coordinar el pago del adelanto.`
 }
 
+/** Saldo a favor total aplicado a un pedido (incidencias + referidos). */
 export const creditsTotal = (o: Pick<OrderDTO, "credits">) => o.credits.incidents + o.credits.referrals

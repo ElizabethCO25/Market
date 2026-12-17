@@ -1,3 +1,5 @@
+/** Pruebas de cantidades: modos de venta, mínimos, incrementos, límites por línea y formatos. */
+
 import { describe, expect, it } from "vitest"
 import { formatGrams, formatQuantity, isValidQuantity, lineSubtotal, orderHint, stepValue, type SellConfig } from "../quantity"
 

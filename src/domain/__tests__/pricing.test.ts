@@ -1,3 +1,5 @@
+/** Pruebas de totales: delivery en zona/fuera de zona, envío gratis, adelanto del 50 % y saldo. */
+
 import { describe, expect, it } from "vitest"
 import { computeTotals, deliveryFee, freeShippingProgress } from "../pricing"
 import { DEFAULT_SETTINGS as S } from "../settings"

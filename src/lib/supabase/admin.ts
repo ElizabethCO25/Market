@@ -12,4 +12,5 @@ export function getSupabaseAdminClient() {
   return createClient(supabaseUrl, key, { auth: { persistSession: false, autoRefreshToken: false } })
 }
 
+/** Bucket público de fotos de productos en Supabase Storage. */
 export const PRODUCT_BUCKET = "productos"

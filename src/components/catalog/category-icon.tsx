@@ -1,3 +1,5 @@
+/** Ícono de cada categoría del catálogo. */
+
 import { Apple, Carrot, Flower2, Leaf, type LucideIcon, Sprout, Tag } from "lucide-react"
 
 const ICONS: Record<string, LucideIcon> = {

@@ -1,3 +1,5 @@
+/** Panel → Auditoría (solo administración): registro de acciones con filtros por tipo, persona y fecha. */
+
 import type { Metadata } from "next"
 import { Suspense } from "react"
 import { Card, EmptyState, FilterChip, td, th, withParams } from "@/components/panel/filters"

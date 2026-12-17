@@ -1,3 +1,5 @@
+/** Tablero de pedidos: tabla filtrable y panel de detalle del pedido seleccionado. */
+
 import { CircleAlert, MessageCircle } from "lucide-react"
 import Link from "next/link"
 import { Card, EmptyState, FilterChip, td, th, withParams } from "@/components/panel/filters"

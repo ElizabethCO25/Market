@@ -10,6 +10,7 @@ import { type Cents, parseSoles } from "./money"
  * Nada se aplica si hay errores: la importación es todo o nada y se puede revertir.
  */
 export const MAX_IMPORT_ROWS = 500
+/** Variación de precio (50 %) a partir de la cual la vista previa advierte un posible error de tipeo. */
 export const PRICE_CHANGE_WARNING_RATIO = 0.5
 
 export interface ImportProduct {
@@ -73,6 +74,10 @@ function parseBool(value: string): boolean | null | "invalid" {
   return "invalid"
 }
 
+/**
+ * Valida un CSV de precios contra el catálogo y devuelve cambios, errores y advertencias.
+ * No modifica nada: aplicar es otro paso (todo o nada). Ver decisión 0011.
+ */
 export function parsePriceCsv(text: string, products: ImportProduct[]): ImportResult {
   const errors: ImportIssue[] = []
   const rows: ImportRow[] = []

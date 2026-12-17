@@ -49,6 +49,10 @@ Sin `DATABASE_URL` la tienda corre en modo demo de solo lectura (decisión 0007)
 |---|---|
 | [SCOPE.md](SCOPE.md) | Alcance, bloques entregados y qué no se implementó |
 | [docs/features.md](docs/features.md) | Funcionalidades por tipo de usuario y ruta |
+| [docs/glosario.md](docs/glosario.md) | Términos del negocio y su nombre en el código |
+| [CONTRIBUTING.md](CONTRIBUTING.md) | Flujo de trabajo, convenciones de código y comentarios, migraciones |
+| [CHANGELOG.md](CHANGELOG.md) | Registro de cambios por versión |
+| [SECURITY.md](SECURITY.md) | Cómo reportar vulnerabilidades |
 | [ARCHITECTURE.md](ARCHITECTURE.md) | Capas, datos, seguridad, caché y estructura de carpetas |
 | [TECH_STACK.md](TECH_STACK.md) | Versiones exactas |
 | [docs/domain/reglas-de-negocio.md](docs/domain/reglas-de-negocio.md) | Reglas de negocio y permisos |

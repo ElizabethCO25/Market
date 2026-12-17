@@ -1,5 +1,7 @@
 "use client"
 
+/** Piezas de formulario del panel: métodos de pago, estilos de campos y conversión de montos. */
+
 import { cn } from "@/lib/utils"
 
 export const PAYMENT_METHODS = [

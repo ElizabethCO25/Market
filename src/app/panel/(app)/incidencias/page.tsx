@@ -1,3 +1,5 @@
+/** Panel → Incidencias: reportes de clientes con filtros y detalle para resolver. */
+
 import { MessageCircle, Zap } from "lucide-react"
 import type { Metadata } from "next"
 import Link from "next/link"

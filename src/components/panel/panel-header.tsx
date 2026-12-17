@@ -1,5 +1,7 @@
 "use client"
 
+/** Encabezado y contenedor de contenido de las pantallas del panel. */
+
 import { PanelLeft } from "lucide-react"
 import { usePanelShell } from "./panel-shell"
 

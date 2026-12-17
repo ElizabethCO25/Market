@@ -1,5 +1,7 @@
 "use client"
 
+/** Protege vistas del cliente: si no hay sesión, envía a /ingresar y vuelve al terminar. */
+
 import { usePathname, useRouter } from "next/navigation"
 import { useEffect } from "react"
 import { Skeleton } from "@/components/ui/skeleton"

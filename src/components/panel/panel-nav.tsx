@@ -1,5 +1,7 @@
 "use client"
 
+/** Menú del panel filtrado por rol, con datos de la persona y cierre de sesión. */
+
 import {
   BookOpenText,
   ChartColumn,

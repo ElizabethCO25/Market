@@ -1,3 +1,5 @@
+/** Ruta /pedidos/detalle?codigo=…. */
+
 import type { Metadata } from "next"
 import { Suspense } from "react"
 import { OrderDetailPage } from "./order-detail-view"

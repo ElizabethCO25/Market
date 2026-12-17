@@ -1,3 +1,5 @@
+/** Insignia de estado del pedido para la vista del cliente. */
+
 import { Check } from "lucide-react"
 import { Badge } from "@/components/ui/badge"
 import { formatPEN } from "@/domain/money"

@@ -1,7 +1,10 @@
 "use client"
 
+/** Estado efímero de la interfaz (no persistido): carrito, distrito y bienvenida abiertos, producto en detalle, búsqueda y categoría. */
+
 import { create } from "zustand"
 
+/** Valor del filtro de categoría que muestra solo promociones. */
 export const PROMO_FILTER = "ofertas"
 
 interface UIState {
@@ -20,6 +23,7 @@ interface UIState {
   setCategory: (category: string) => void
 }
 
+/** Store de estado efímero de la interfaz. */
 export const useUI = create<UIState>()((set) => ({
   cartOpen: false,
   districtOpen: false,

@@ -1,3 +1,5 @@
+/** Panel → Configuración (solo administración): reglas de venta y envío, y gestión del personal. */
+
 import type { Metadata } from "next"
 import { Suspense } from "react"
 import { Card } from "@/components/panel/filters"

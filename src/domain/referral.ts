@@ -17,6 +17,7 @@ export function makeReferralCode(source: string, random: () => number = Math.ran
   return `MKT-${base}${digits}`
 }
 
+/** Normaliza un código de invitación escrito por el usuario (espacios y mayúsculas). */
 export function normalizeInviteCode(code: string): string {
   return code.trim().toUpperCase()
 }

@@ -1,3 +1,5 @@
+/** Ruta /pedidos/reportar?codigo=…. */
+
 import type { Metadata } from "next"
 import { Suspense } from "react"
 import { ReportPage } from "./report-view"

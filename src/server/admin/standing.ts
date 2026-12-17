@@ -1,3 +1,5 @@
+/** Generación semanal de pedidos a partir de los pedidos fijos (cron del sábado y botón del panel). Ver decisión 0009. */
+
 import "server-only"
 import { buildOrderDraft, draftErrorMessage, type PricingProduct } from "@/domain/checkout"
 import { formatOrderCode, orderDateKey } from "@/domain/order-code"

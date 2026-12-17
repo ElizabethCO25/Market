@@ -1,5 +1,7 @@
 "use client"
 
+/** Botones del panel de pedidos fijos (pausar/reanudar y generar pedidos ahora). */
+
 import { Sparkles } from "lucide-react"
 import { useTransition } from "react"
 import { toast } from "sonner"

@@ -1,5 +1,7 @@
 "use client"
 
+/** Paso 1 del checkout: distrito, dirección, referencia y contacto de entrega. */
+
 import { CalendarDays, CircleAlert, CircleCheck } from "lucide-react"
 import { useRouter } from "next/navigation"
 import { useState } from "react"

@@ -1,3 +1,5 @@
+/** Ruta /: catálogo semanal (prerenderizado y cacheado). */
+
 import { CatalogView } from "@/components/catalog/catalog-view"
 
 export default function CatalogPage() {

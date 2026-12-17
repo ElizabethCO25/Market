@@ -1,5 +1,7 @@
 "use client"
 
+/** Confirmación del pedido: código, totales, adelanto y botón para coordinar por WhatsApp. */
+
 import { CircleCheck, MessageCircle } from "lucide-react"
 import Link from "next/link"
 import { useSearchParams } from "next/navigation"

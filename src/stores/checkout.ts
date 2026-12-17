@@ -1,5 +1,7 @@
 "use client"
 
+/** Store de los datos de entrega del checkout, persistido en sessionStorage (`market-checkout`) entre pasos. */
+
 import { create } from "zustand"
 import { createJSONStorage, persist } from "zustand/middleware"
 
@@ -23,6 +25,7 @@ interface CheckoutState {
   complete: (code: string) => void
 }
 
+/** Store de entrega del checkout (sessionStorage). */
 export const useCheckout = create<CheckoutState>()(
   persist(
     (set, get) => ({

@@ -1,5 +1,7 @@
 "use client"
 
+/** Cabecera móvil: marca, distrito y búsqueda. */
+
 import { MapPin, UserRound } from "lucide-react"
 import Link from "next/link"
 import { useViewer } from "@/features/gateway/provider"

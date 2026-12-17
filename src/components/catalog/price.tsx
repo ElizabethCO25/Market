@@ -1,3 +1,5 @@
+/** Precio de un producto con unidad y precio regular tachado si hay promoción. */
+
 import { formatPEN } from "@/domain/money"
 import { priceUnit } from "@/lib/product"
 import { cn } from "@/lib/utils"

@@ -1,5 +1,7 @@
 "use client"
 
+/** Hook que cruza el carrito con el catálogo vigente: líneas, subtotal, agotados y cambios de precio. */
+
 import { useMemo } from "react"
 import { computeTotals, freeShippingProgress } from "@/domain/pricing"
 import { lineSubtotal, type Quantity } from "@/domain/quantity"

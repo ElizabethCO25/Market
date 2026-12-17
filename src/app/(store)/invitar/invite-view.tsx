@@ -1,5 +1,7 @@
 "use client"
 
+/** Invitar amigos: código personal, compartir por WhatsApp y estado de las invitaciones. */
+
 import { CircleCheck, Copy, Gift, Share2 } from "lucide-react"
 import { useState } from "react"
 import { toast } from "sonner"
