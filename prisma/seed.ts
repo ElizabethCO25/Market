@@ -2,7 +2,7 @@ import "dotenv/config"
 import { PrismaPg } from "@prisma/adapter-pg"
 import { PrismaClient } from "../src/generated/prisma/client"
 import { DEFAULT_SETTINGS } from "../src/domain/settings"
-import { ANNOUNCEMENTS, CATEGORIES, LEGAL_DOCUMENTS, PRODUCTS, toProductInput } from "./seed-data"
+import { ANNOUNCEMENTS, CATEGORIES, LEGAL_DOCUMENTS, PRODUCTS, toProductInput } from "../src/data/demo-data"
 
 const prisma = new PrismaClient({
   adapter: new PrismaPg({ connectionString: process.env.DIRECT_URL ?? process.env.DATABASE_URL }),

@@ -8,12 +8,17 @@ import { PrismaClient } from "@/generated/prisma/client"
  */
 const globalForPrisma = globalThis as unknown as { prisma?: PrismaClient }
 
-function createClient() {
+/**
+ * Modo demo: sin DATABASE_URL la tienda funciona con los datos demo de `src/data/demo-data.ts`
+ * (solo lectura). Sirve para previsualizar la app sin base de datos. Ver decisión 0007.
+ */
+export const isDemoMode = !process.env.DATABASE_URL
+
+export function getDb(): PrismaClient {
+  if (globalForPrisma.prisma) return globalForPrisma.prisma
   const connectionString = process.env.DATABASE_URL
   if (!connectionString) throw new Error("DATABASE_URL no está configurada")
-  return new PrismaClient({ adapter: new PrismaPg({ connectionString }) })
+  const client = new PrismaClient({ adapter: new PrismaPg({ connectionString }) })
+  globalForPrisma.prisma = client
+  return client
 }
-
-export const db = globalForPrisma.prisma ?? createClient()
-
-if (process.env.NODE_ENV !== "production") globalForPrisma.prisma = db

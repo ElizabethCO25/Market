@@ -1,7 +1,7 @@
 import "server-only"
 import { cacheLife, cacheTag } from "next/cache"
 import { DEFAULT_SETTINGS, type StoreSettings } from "@/domain/settings"
-import { db } from "./db"
+import { getDb, isDemoMode } from "./db"
 
 export const SETTINGS_TAG = "settings"
 
@@ -10,7 +10,8 @@ export async function getStoreSettings(): Promise<StoreSettings> {
   "use cache"
   cacheLife("minutes")
   cacheTag(SETTINGS_TAG)
-  const row = await db.setting.findUnique({ where: { key: "store" } })
+  if (isDemoMode) return DEFAULT_SETTINGS
+  const row = await getDb().setting.findUnique({ where: { key: "store" } })
   const stored = (row?.value ?? {}) as Partial<StoreSettings>
   return { ...DEFAULT_SETTINGS, ...stored }
 }

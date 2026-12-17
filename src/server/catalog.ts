@@ -1,7 +1,8 @@
 import "server-only"
 import { cacheLife, cacheTag } from "next/cache"
 import type { SellMode } from "@/domain/quantity"
-import { db } from "./db"
+import { demoCatalog, demoLegalDocuments } from "@/data/demo-catalog"
+import { getDb, isDemoMode } from "./db"
 
 export const CATALOG_TAG = "catalog"
 
@@ -59,6 +60,8 @@ export async function getCatalog(): Promise<Catalog> {
   "use cache"
   cacheLife("minutes")
   cacheTag(CATALOG_TAG)
+  if (isDemoMode) return demoCatalog()
+  const db = getDb()
 
   const [categories, products, announcements] = await Promise.all([
     db.category.findMany({ orderBy: { sortOrder: "asc" }, select: { slug: true, name: true, icon: true } }),
@@ -113,5 +116,6 @@ export async function getLegalDocuments() {
   "use cache"
   cacheLife("hours")
   cacheTag("legal")
-  return db.legalDocument.findMany({ select: { slug: true, title: true, body: true, updatedAt: true } })
+  if (isDemoMode) return demoLegalDocuments()
+  return getDb().legalDocument.findMany({ select: { slug: true, title: true, body: true, updatedAt: true } })
 }
