@@ -1,6 +1,7 @@
 "use client"
 
 import { ShoppingBag } from "lucide-react"
+import { usePathname } from "next/navigation"
 import { formatPEN } from "@/domain/money"
 import { useCartSummary } from "@/hooks/use-cart-summary"
 import { useUI } from "@/stores/ui"
@@ -9,7 +10,9 @@ import { useUI } from "@/stores/ui"
 export function MobileCartBar() {
   const { count, totals, mounted } = useCartSummary()
   const setCartOpen = useUI((s) => s.setCartOpen)
-  if (!mounted || count === 0) return null
+  const pathname = usePathname()
+  // En el checkout la acción principal ocupa ese lugar.
+  if (!mounted || count === 0 || pathname.startsWith("/checkout")) return null
   return (
     <div className="fixed inset-x-0 bottom-[calc(4rem+env(safe-area-inset-bottom))] z-40 px-4 pb-3 lg:hidden">
       <button

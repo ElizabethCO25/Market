@@ -107,7 +107,7 @@ export async function getCatalog(): Promise<Catalog> {
     categories,
     announcements,
     pricesUpdatedAt: latest ? latest.toISOString() : null,
-    // eslint-disable-next-line @typescript-eslint/no-unused-vars
+     
     products: products.map(({ category, priceUpdatedAt, ...p }) => ({ ...p, categorySlug: category.slug })),
   }
 }

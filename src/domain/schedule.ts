@@ -95,3 +95,11 @@ export function formatLimaShortDay(date: Date): string {
 export function cutoffLabel(s: Pick<StoreSettings, "cutoffWeekday" | "cutoffHour">): string {
   return `${weekdayShort(s.cutoffWeekday)} ${String(s.cutoffHour).padStart(2, "0")}:00`
 }
+
+/**
+ * Las columnas DATE de Postgres llegan como medianoche UTC. Las convertimos a la medianoche
+ * de Lima del mismo día calendario para no mostrar "sábado" en una entrega de domingo.
+ */
+export function fromDbDate(d: Date): Date {
+  return fromLimaWall(new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate())))
+}

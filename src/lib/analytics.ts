@@ -13,6 +13,11 @@ export type AnalyticsEvent =
   | "whatsapp_opened"
   | "advance_confirmed"
   | "order_delivered"
+  | "login"
+  | "sign_up"
+  | "incident_reported"
+  | "repeat_order"
+  | "complaint_submitted"
 
 declare global {
   interface Window {

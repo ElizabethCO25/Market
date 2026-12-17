@@ -10,10 +10,10 @@ export const ORDER_STATUSES = [
 export type OrderStatus = (typeof ORDER_STATUSES)[number]
 
 export const ORDER_STATUS_LABEL: Record<OrderStatus, string> = {
-  RECIBIDO: "Recibido",
+  RECIBIDO: "Recepcionado",
   ADELANTO_CONFIRMADO: "Adelanto confirmado",
   EN_PREPARACION: "En preparación",
-  EN_CAMINO: "En camino",
+  EN_CAMINO: "En ruta",
   ENTREGADO: "Entregado",
   CANCELADO: "Cancelado",
 }

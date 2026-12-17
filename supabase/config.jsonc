@@ -282,13 +282,17 @@
       //   "sender_name": "Admin"
       // },
 
-      // Uncomment to customize email template
-      // "template": {
-      //   "invite": {
-      //     "subject": "You have been invited",
-      //     "content_path": "./supabase/templates/invite.html"
-      //   }
-      // },
+      // Plantillas en español. La de recuperación envía un código de 6 dígitos ({{ .Token }}).
+      "template": {
+        "recovery": {
+          "subject": "Tu código para recuperar la contraseña",
+          "content_path": "./supabase/templates/recovery.html"
+        },
+        "confirmation": {
+          "subject": "Confirma tu correo",
+          "content_path": "./supabase/templates/confirmation.html"
+        }
+      },
 
       // Uncomment to customize notification email template
       // "notification": {

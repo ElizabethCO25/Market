@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest"
-import { formatLimaShortDay, formatRemaining, nextCutoff, nextDeliveryDate } from "../schedule"
+import { formatLimaShortDay, fromDbDate, formatRemaining, nextCutoff, nextDeliveryDate } from "../schedule"
 import { DEFAULT_SETTINGS as S } from "../settings"
 
 // 17/12/2026 es jueves.
@@ -30,5 +30,12 @@ describe("cierre semanal (viernes 24:00, hora de Lima)", () => {
     const from = new Date("2026-12-16T23:00:00Z")
     expect(formatRemaining(from, new Date("2026-12-19T05:00:00Z"))).toBe("2d 6h")
     expect(formatRemaining(from, new Date("2026-12-17T01:30:00Z"))).toBe("2h 30 min")
+  })
+})
+
+describe("fromDbDate", () => {
+  it("mantiene el día calendario de una columna DATE al mostrarla en Lima", () => {
+    const sunday = fromDbDate(new Date("2026-12-20T00:00:00Z"))
+    expect(sunday.toISOString()).toBe("2026-12-20T05:00:00.000Z")
   })
 })

@@ -2,13 +2,16 @@
 
 import { MapPin, UserRound } from "lucide-react"
 import Link from "next/link"
+import { useViewer } from "@/features/gateway/provider"
 import { Logo } from "@/components/brand/logo"
 import { useStore } from "@/components/store/store-provider"
 import { useMounted } from "@/hooks/use-mounted"
 import { usePreferences } from "@/stores/preferences"
 import { useUI } from "@/stores/ui"
 
-export function MobileHeader({ isSignedIn }: { isSignedIn: boolean }) {
+export function MobileHeader() {
+  const { data: viewer } = useViewer()
+  const isSignedIn = !!viewer
   const mounted = useMounted()
   const districtSlug = usePreferences((s) => s.districtSlug)
   const setDistrictOpen = useUI((s) => s.setDistrictOpen)

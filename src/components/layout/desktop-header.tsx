@@ -2,6 +2,7 @@
 
 import { PanelLeftClose, PanelLeftOpen, UserRound } from "lucide-react"
 import Link from "next/link"
+import { useViewer } from "@/features/gateway/provider"
 import { Logo } from "@/components/brand/logo"
 import { CartButton } from "@/components/cart/cart-button"
 import { SearchField } from "@/components/catalog/search-field"
@@ -13,7 +14,9 @@ import { usePreferences } from "@/stores/preferences"
  * Cabecera de marca (desktop). Solo dos acciones: perfil/iniciar sesión y carrito.
  * El resto de opciones vive en el menú lateral, que se puede cerrar sin perder la marca.
  */
-export function DesktopHeader({ isSignedIn }: { isSignedIn: boolean }) {
+export function DesktopHeader() {
+  const { data: viewer } = useViewer()
+  const isSignedIn = !!viewer
   const mounted = useMounted()
   const sidebarOpen = usePreferences((s) => s.sidebarOpen)
   const toggleSidebar = usePreferences((s) => s.toggleSidebar)

@@ -345,6 +345,10 @@ model StandingOrder {
   districtSlug String   @map("distrito")
   addressLine  String   @map("direccion")
   reference    String?  @map("referencia")
+  /// Fecha de entrega que el cliente decidió saltar ("Saltar esta semana").
+  skipDate     DateTime? @map("saltar_fecha") @db.Date
+  /// Última confirmación explícita de la lista para una entrega.
+  confirmedFor DateTime? @map("confirmado_para") @db.Date
   createdAt    DateTime @default(now()) @map("creado_en")
   updatedAt    DateTime @updatedAt @map("actualizado_en")
 
@@ -450,6 +454,9 @@ model Complaint {
   detail          String          @map("detalle")
   request         String          @map("pedido_consumidor")
   orderCode       String?         @map("codigo_pedido")
+  eventDate       DateTime?       @map("fecha_hecho") @db.Date
+  isMinor         Boolean         @default(false) @map("menor_de_edad")
+  profileId       String?         @map("perfil_id") @db.Uuid
   dueAt           DateTime        @map("vence_en")
   response        String?         @map("respuesta")
   respondedAt     DateTime?       @map("respondido_en")

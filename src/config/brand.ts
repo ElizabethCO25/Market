@@ -10,6 +10,10 @@ export const brand = {
   siteUrl: process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000",
   whatsappNumber: process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || "51999000111",
   email: process.env.NEXT_PUBLIC_CONTACT_EMAIL || "hola@market.pe",
+  /** Datos del proveedor para el Libro de Reclamaciones (demo, editables por entorno). */
+  legalName: process.env.NEXT_PUBLIC_LEGAL_NAME || "Market Alimentos S.A.C.",
+  ruc: process.env.NEXT_PUBLIC_LEGAL_RUC || "20600000001",
+  legalAddress: process.env.NEXT_PUBLIC_LEGAL_ADDRESS || "Av. Pardo y Aliaga 640, San Isidro, Lima",
 } as const
 
 export function formatPhone(number: string): string {
@@ -21,4 +25,9 @@ export function formatPhone(number: string): string {
 export function whatsappUrl(message?: string): string {
   const base = `https://wa.me/${brand.whatsappNumber}`
   return message ? `${base}?text=${encodeURIComponent(message)}` : base
+}
+
+/** Compartir por WhatsApp eligiendo el contacto (sin número destino). */
+export function whatsappShareUrl(message: string): string {
+  return `https://wa.me/?text=${encodeURIComponent(message)}`
 }
