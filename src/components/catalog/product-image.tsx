@@ -1,4 +1,5 @@
 import Image from "next/image"
+import { assetPath } from "@/lib/asset"
 import { cn } from "@/lib/utils"
 import type { CatalogProduct } from "@/server/catalog"
 import { CATEGORY_ICON_BY_SLUG, CategoryIcon } from "./category-icon"
@@ -30,7 +31,7 @@ export function ProductImage({
   }
   return (
     <Image
-      src={product.imageUrl}
+      src={assetPath(product.imageUrl)}
       alt={product.name}
       fill
       sizes={sizes}

@@ -1,12 +1,13 @@
 import Image from "next/image"
 import Link from "next/link"
 import { brand } from "@/config/brand"
+import { assetPath } from "@/lib/asset"
 import { cn } from "@/lib/utils"
 
 export function Isotipo({ className, size = 32 }: { className?: string; size?: number }) {
   return (
     <Image
-      src="/brand/isotipo.png"
+      src={assetPath("/brand/isotipo.png")}
       alt=""
       width={size}
       height={size}

@@ -13,7 +13,8 @@
     "db:migrate": "prisma migrate dev",
     "db:deploy": "prisma migrate deploy",
     "db:seed": "prisma db seed",
-    "postinstall": "prisma generate"
+    "postinstall": "prisma generate",
+    "preview:static": "STATIC_EXPORT=1 NEXT_PUBLIC_BASE_PATH=/Market next build && node scripts/export-static.mjs"
   },
   "dependencies": {
     "@prisma/adapter-pg": "7.10.1",
