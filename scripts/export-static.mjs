@@ -24,7 +24,7 @@ function walk(dir) {
         route === "index" ? "index.html" : route === "_not-found" ? "404.html" : `${route}/index.html`
       mkdirSync(dirname(join(out, target)), { recursive: true })
       cpSync(full, join(out, target))
-    } else if (rel.endsWith(".png.body")) {
+    } else if (rel.endsWith(".png.body") || rel.endsWith(".webmanifest.body")) {
       cpSync(full, join(out, rel.replace(/\.body$/, "")))
     }
   }
