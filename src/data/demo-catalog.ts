@@ -1,34 +1,36 @@
 import type { Catalog } from "@/server/catalog"
-import { ANNOUNCEMENTS, CATEGORIES, LEGAL_DOCUMENTS, PRODUCTS, toProductInput } from "./demo-data"
+import { CATALOG, catalogRow } from "../../prisma/data/catalogo"
+import { ANNOUNCEMENTS, CATEGORIES, LEGAL_DOCUMENTS } from "./demo-data"
 
-/** Catálogo demo en memoria (modo sin base de datos). Mismos datos que el seed. */
+/** Catálogo en memoria para el modo sin base de datos (vista previa de GitHub Pages). */
 export function demoCatalog(): Catalog {
   return {
     categories: CATEGORIES.map(({ slug, name, icon }) => ({ slug, name, icon })),
     announcements: ANNOUNCEMENTS.map((a, i) => ({ id: `demo-${i}`, ...a })),
     pricesUpdatedAt: "2026-12-17T12:30:00.000Z",
-    products: PRODUCTS.map((row, i) => {
-      const p = toProductInput(row, i)
+    // Vista previa sin base de datos: muestra el catálogo real (mismo origen que la carga en Supabase).
+    products: CATALOG.map((item, i) => {
+      const p = catalogRow(item, i)
       return {
         id: `demo-${p.slug}`,
         slug: p.slug,
         name: p.name,
         description: p.description,
-        origin: p.origin,
+        origin: null,
         imageUrl: p.imageUrl,
-        categorySlug: row.category,
+        categorySlug: p.categorySlug,
         sellMode: p.sellMode,
         unitLabel: p.unitLabel,
         unitShort: p.unitShort,
         priceCents: p.priceCents,
-        compareAtPriceCents: p.compareAtPriceCents,
-        promoLabel: p.promoLabel,
+        compareAtPriceCents: null,
+        promoLabel: null,
         minGrams: p.minGrams,
         stepGrams: p.stepGrams,
         unitWeightGrams: p.unitWeightGrams,
-        isAvailable: p.isAvailable,
-        isRecommended: p.isRecommended,
-        isFrequent: p.isFrequent,
+        isAvailable: true,
+        isRecommended: false,
+        isFrequent: false,
       }
     }),
   }

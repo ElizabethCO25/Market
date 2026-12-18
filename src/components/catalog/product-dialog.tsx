@@ -88,8 +88,8 @@ function ProductDetail({ product, onDone }: { product: CatalogProduct; onDone: (
         <span className="rounded-full bg-accent px-3 py-1 text-label-sm text-accent-foreground">{orderHint(config, product.unitLabel)}</span>
       </div>
 
-      <div className="relative h-48 overflow-hidden rounded-lg border border-border bg-card sm:h-56">
-        <ProductImage product={product} sizes="440px" priority />
+      <div className="product-stage relative h-56 rounded-lg p-2 sm:h-64">
+        <ProductImage product={product} sizes="440px" priority className="drop-shadow-[0_10px_10px_rgb(16_40_24/0.2)]" />
         {product.promoLabel && !soldOut && (
           <span className="absolute top-3 left-3 rounded-full bg-secondary px-2.5 py-0.5 text-label-sm text-secondary-foreground">{product.promoLabel}</span>
         )}
