@@ -82,11 +82,11 @@ async function ProductsTable({ searchParams }: { searchParams: Promise<SP> }) {
             { name: "categoria", label: "Todas las categorías", options: categories.map((c) => ({ value: c.slug, label: c.name })) },
             {
               name: "modo",
-              label: "Todos los modos de venta",
+              label: "Todas las presentaciones",
               options: [
-                { value: "BOTH", label: "Peso y/o unidad" },
-                { value: "KG", label: "Solo por peso" },
-                { value: "UNIT", label: "Solo por unidad" },
+                { value: "BOTH", label: "Por peso o por unidad" },
+                { value: "KG", label: "Por kilo (peso)" },
+                { value: "UNIT", label: "Por unidad, atado o paquete" },
               ],
             },
           ]}
