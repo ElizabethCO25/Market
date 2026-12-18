@@ -5,6 +5,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y 
 ## [Sin publicar]
 
 ### Corregido
+- Política de privacidad completa (Ley 29733 y D. S. 016-2024-JUS) con la divulgación de datos de Google y Uso Limitado; nueva página `/privacidad`. Google la había rechazado por contenido insuficiente.
 - Móvil: los comunicados y carriles de productos respetan el margen lateral; Mis pedidos, el detalle del pedido y Pedido fijo ya no se desbordan; la tarjeta de acceso mantiene su margen derecho.
 - Vista previa (GitHub Pages): el ingreso con la cuenta de prueba fallaba porque los pedidos de ejemplo usaban productos del catálogo anterior.
 - El isotipo de la cabecera es un PNG transparente (antes se veía el recuadro blanco).
@@ -22,6 +23,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y 
 - Correos transaccionales conectados: bienvenida al crear el perfil, pedido registrado, beneficio por referido (primer pedido del invitado) e incidencia resuelta. Se envían después del commit y nunca revierten la operación.
 - `npm run emails:build` genera `supabase/templates/*.html` (confirmación y recuperación de Supabase Auth) desde la misma fuente. Una prueba detecta si los archivos quedaron desactualizados.
 - Baja de correos (Ley 28493 y Código del Consumidor, art. 58): pie legal en todas las plantillas (remitente, RUC, domicilio y motivo del envío), enlace firmado "dejar de recibir", página `/correos/baja`, baja en un clic con `List-Unsubscribe` y columna `perfiles.correos_baja_en`. Los correos de beneficios dejan de enviarse con la baja; los avisos de servicio y de seguridad se mantienen.
+- `docs/operations/pendientes-de-lanzamiento.md`: dominio propio, verificación de Google OAuth y datos legales definitivos antes de abrir a clientes.
 - Guías del repositorio: `CONTRIBUTING.md`, `SECURITY.md`, `CHANGELOG.md`, glosario, plantillas de PR e issues, `.editorconfig`, `.nvmrc` y Dependabot.
 
 ## [0.3.0] - 2026-12-17 · Bloque 3: panel interno y salida a producción
