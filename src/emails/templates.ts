@@ -22,6 +22,40 @@ export interface RenderedEmail {
   text: string
 }
 
+/**
+ * Tipo de correo según la Ley 28493 y el Código del Consumidor (art. 58):
+ *  - "seguridad": lo pide la persona (confirmación, recuperación). Sin publicidad.
+ *  - "servicio": aviso de un pedido o incidencia en curso. Se envía aunque haya baja.
+ *  - "beneficios": bienvenida y saldo por referidos. Se deja de enviar con la baja.
+ * Todos identifican al remitente (razón social, RUC, domicilio y correo) en el pie.
+ */
+export type EmailKind = "seguridad" | "servicio" | "beneficios"
+
+/** Nota del pie con el motivo del envío y la forma de darse de baja (enlace y/o respuesta "BAJA"). */
+export function footerNote(kind: EmailKind, unsubscribeUrl?: string | null): { html: string; text: string } {
+  const reply = `responde a este correo o escribe a ${brand.email} con la palabra BAJA`
+  const link = (label: string) =>
+    unsubscribeUrl ? `<a href="${escapeHtml(unsubscribeUrl)}" style="color:#0F3B24;font-weight:600;text-decoration:underline;">${label}</a>` : ""
+  if (kind === "seguridad") {
+    const t = "Correo de seguridad: se envía solo cuando tú lo solicitas y no contiene publicidad."
+    return { html: escapeHtml(t), text: t }
+  }
+  if (kind === "servicio") {
+    const html = `Aviso de servicio sobre tu pedido: lo recibes aunque te hayas dado de baja de beneficios y novedades.${
+      unsubscribeUrl ? ` ${link("Dejar de recibir beneficios y novedades")}.` : ""
+    }`
+    const text = `Aviso de servicio sobre tu pedido.${unsubscribeUrl ? ` Para dejar de recibir beneficios y novedades: ${unsubscribeUrl}` : ""}`
+    return { html, text }
+  }
+  const html = `Recibes este correo porque tienes una cuenta en ${escapeHtml(brand.name)}. ${
+    unsubscribeUrl ? `${link("Dejar de recibir estos correos")} o ${escapeHtml(reply)}.` : `Para dejar de recibirlos, ${escapeHtml(reply)}.`
+  }`
+  const text = `Recibes este correo porque tienes una cuenta en ${brand.name}. Para dejar de recibirlos${
+    unsubscribeUrl ? `: ${unsubscribeUrl}, o ${reply}.` : `, ${reply}.`
+  }`
+  return { html, text }
+}
+
 const siteUrl = (path = "") => `${brand.siteUrl.replace(/\/$/, "")}${path}`
 
 /* ─────────────────────── 1. Confirmación de cuenta (Supabase Auth) ─────────────────────── */
@@ -38,6 +72,7 @@ export function confirmacionCuenta({ confirmUrl }: { confirmUrl: string }): Rend
     badge: "Confirmación de cuenta",
     title: "Confirma tu correo para empezar",
     body,
+    footerNote: footerNote("seguridad").html,
   })
   const text = [
     "Confirma tu correo para empezar",
@@ -47,7 +82,7 @@ export function confirmacionCuenta({ confirmUrl }: { confirmUrl: string }): Rend
     "",
     `Si no creaste una cuenta en ${brand.name}, ignora este mensaje.`,
     "",
-    textFooter(),
+    textFooter(undefined, footerNote("seguridad").text),
   ].join("\n")
   return { subject, html, text }
 }
@@ -69,6 +104,7 @@ export function recuperarContrasena({ code, resetUrl }: { code: string; resetUrl
     badge: "Seguridad de la cuenta",
     title: "Código para restablecer tu contraseña",
     body,
+    footerNote: footerNote("seguridad").html,
   })
   const text = [
     "Código para restablecer tu contraseña",
@@ -78,7 +114,7 @@ export function recuperarContrasena({ code, resetUrl }: { code: string; resetUrl
     "",
     "El código vence en 1 hora. Si no solicitaste el cambio, ignora este correo y no compartas el código.",
     "",
-    textFooter(),
+    textFooter(undefined, footerNote("seguridad").text),
   ].join("\n")
   return { subject, html, text }
 }
@@ -87,10 +123,12 @@ export function recuperarContrasena({ code, resetUrl }: { code: string; resetUrl
 
 export interface WelcomeInput {
   referralCode: string | null
+  unsubscribeUrl?: string | null
   settings?: StoreSettings
 }
 
-export function bienvenida({ referralCode, settings = DEFAULT_SETTINGS }: WelcomeInput): RenderedEmail {
+export function bienvenida({ referralCode, unsubscribeUrl, settings = DEFAULT_SETTINGS }: WelcomeInput): RenderedEmail {
+  const note = footerNote("beneficios", unsubscribeUrl)
   const subject = "Tu cuenta en Market ya está activa"
   const minimo = formatPEN(settings.minOrderCents)
   const envioGratis = formatPEN(settings.freeShippingThresholdCents)
@@ -118,6 +156,7 @@ export function bienvenida({ referralCode, settings = DEFAULT_SETTINGS }: Welcom
     badge: "Bienvenida",
     title: "Tu cuenta ya está activa",
     body,
+    footerNote: note.html,
     settings,
   })
   const text = [
@@ -131,7 +170,7 @@ export function bienvenida({ referralCode, settings = DEFAULT_SETTINGS }: Welcom
     "",
     `Explora el catálogo: ${siteUrl("/")}`,
     "",
-    textFooter(settings),
+    textFooter(settings, note.text),
   ].join("\n")
   return { subject, html, text }
 }
@@ -159,11 +198,13 @@ export interface OrderEmailInput {
   advanceCents: number
   balanceCents: number
   advancePercent: number
+  unsubscribeUrl?: string | null
   settings?: StoreSettings
 }
 
 export function pedidoRegistrado(input: OrderEmailInput): RenderedEmail {
   const settings = input.settings ?? DEFAULT_SETTINGS
+  const note = footerNote("servicio", input.unsubscribeUrl)
   const subject = `Pedido ${input.code} registrado: falta el adelanto`
   const amountHtml = amountRows(
     [
@@ -198,6 +239,7 @@ export function pedidoRegistrado(input: OrderEmailInput): RenderedEmail {
     badge: "Pedido registrado",
     title: `Tu pedido ${input.code} está registrado`,
     body,
+    footerNote: note.html,
     settings,
   })
   const text = [
@@ -221,7 +263,7 @@ export function pedidoRegistrado(input: OrderEmailInput): RenderedEmail {
     "",
     `Seguimiento: ${siteUrl("/pedidos")}`,
     "",
-    textFooter(settings),
+    textFooter(settings, note.text),
   ].join("\n")
   return { subject, html, text }
 }
@@ -236,11 +278,13 @@ export interface IncidentEmailInput {
   decision: IncidentDecision
   amountCents: number
   note?: string | null
+  unsubscribeUrl?: string | null
   settings?: StoreSettings
 }
 
 export function incidenciaResuelta(input: IncidentEmailInput): RenderedEmail {
   const settings = input.settings ?? DEFAULT_SETTINGS
+  const footer = footerNote("servicio", input.unsubscribeUrl)
   const number = `INC-${String(input.incidentNumber).padStart(3, "0")}`
   const amount = formatPEN(input.amountCents)
   const copy = incidentCopy(input.decision, amount)
@@ -256,6 +300,7 @@ export function incidenciaResuelta(input: IncidentEmailInput): RenderedEmail {
     badge: "Incidencia resuelta",
     title: copy.title,
     body,
+    footerNote: footer.html,
     settings,
   })
   const text = [
@@ -266,7 +311,7 @@ export function incidenciaResuelta(input: IncidentEmailInput): RenderedEmail {
     copy.howToPlain,
     ...(input.note ? ["", `Nota del equipo: ${input.note}`] : []),
     "",
-    textFooter(settings),
+    textFooter(settings, footer.text),
   ].join("\n")
   return { subject: copy.subject, html, text }
 }
@@ -307,8 +352,17 @@ function incidentCopy(decision: IncidentDecision, amount: string) {
 
 /* ─────────────────────── 6. Beneficio por invitación (referidos) ─────────────────────── */
 
-export function beneficioReferido({ rewardCents, settings = DEFAULT_SETTINGS }: { rewardCents: number; settings?: StoreSettings }): RenderedEmail {
+export function beneficioReferido({
+  rewardCents,
+  unsubscribeUrl,
+  settings = DEFAULT_SETTINGS,
+}: {
+  rewardCents: number
+  unsubscribeUrl?: string | null
+  settings?: StoreSettings
+}): RenderedEmail {
   const amount = formatPEN(rewardCents)
+  const note = footerNote("beneficios", unsubscribeUrl)
   const subject = `Sumaste ${amount} en tu saldo por referidos`
   const body = `
     <p style="font-size:14px;line-height:22px;margin:0 0 16px;">Una persona que invitaste hizo su primer pedido en ${escapeHtml(brand.name)}. Tal como te prometimos, tu recompensa ya está en tu cuenta.</p>
@@ -319,6 +373,7 @@ export function beneficioReferido({ rewardCents, settings = DEFAULT_SETTINGS }: 
     badge: "Beneficio por invitación",
     title: `Sumaste ${amount} en tu saldo por referidos`,
     body,
+    footerNote: note.html,
     settings,
   })
   const text = [
@@ -328,7 +383,7 @@ export function beneficioReferido({ rewardCents, settings = DEFAULT_SETTINGS }: 
     "",
     `Ver tu saldo: ${siteUrl("/perfil")}`,
     "",
-    textFooter(settings),
+    textFooter(settings, note.text),
   ].join("\n")
   return { subject, html, text }
 }

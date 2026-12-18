@@ -134,11 +134,13 @@ export interface LayoutInput {
   title: string
   /** HTML del cuerpo, ya escapado por quien lo arma. */
   body: string
+  /** Nota del pie sobre por qué se recibe el correo y cómo darse de baja (HTML ya escapado). */
+  footerNote?: string
   settings?: StoreSettings
 }
 
 /** Envuelve el cuerpo con cabecera, tarjeta y pie de Market. Devuelve un documento HTML completo. */
-export function layout({ preheader, badge, title, body, settings = DEFAULT_SETTINGS }: LayoutInput): string {
+export function layout({ preheader, badge, title, body, footerNote, settings = DEFAULT_SETTINGS }: LayoutInput): string {
   const phone = formatPhone(brand.whatsappNumber)
   return `<!DOCTYPE html>
 <html lang="es">
@@ -166,6 +168,7 @@ export function layout({ preheader, badge, title, body, settings = DEFAULT_SETTI
           <div>${escapeHtml(brand.name)} · ${escapeHtml(deliveryLine(settings))}</div>
           <div style="margin-top:6px;">¿Necesitas ayuda? Escríbenos a <a href="mailto:${escapeHtml(brand.email)}" style="color:${EMAIL_COLORS.verdeCorporativo};font-weight:600;text-decoration:none;">${escapeHtml(brand.email)}</a> o por <a href="${escapeHtml(whatsappUrl())}" style="color:${EMAIL_COLORS.verdeCorporativo};font-weight:600;text-decoration:none;">WhatsApp ${escapeHtml(phone)}</a></div>
           <div style="margin-top:12px;font-size:11px;color:${EMAIL_COLORS.textoVariante};">${escapeHtml(brand.legalName)} · RUC ${escapeHtml(brand.ruc)} · ${escapeHtml(brand.legalAddress)}</div>
+          ${footerNote ? `<div style="margin-top:12px;font-size:11px;line-height:16px;color:${EMAIL_COLORS.textoVariante};">${footerNote}</div>` : ""}
         </td></tr>
       </table>
     </td></tr>
@@ -175,8 +178,9 @@ export function layout({ preheader, badge, title, body, settings = DEFAULT_SETTI
 }
 
 /** Pie en texto plano, equivalente al de `layout`. */
-export function textFooter(settings: StoreSettings = DEFAULT_SETTINGS): string {
+export function textFooter(settings: StoreSettings = DEFAULT_SETTINGS, note?: string): string {
   return [
+    ...(note ? [note, ""] : []),
     "--",
     `${brand.name} · ${deliveryLine(settings)}`,
     `Ayuda: ${brand.email} · WhatsApp ${formatPhone(brand.whatsappNumber)}`,

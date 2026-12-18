@@ -83,3 +83,46 @@ describe("plantillas de Supabase Auth", () => {
     expect(recovery).toContain("{{ .SiteURL }}/recuperar")
   })
 })
+
+describe("baja de correos e identificación del remitente (Ley 28493)", () => {
+  const url = "https://ejemplo.test/correos/baja?t=abc"
+
+  it("todo correo identifica al remitente: razón social, RUC, domicilio y correo", () => {
+    for (const email of [
+      confirmacionCuenta({ confirmUrl: "https://x.test" }),
+      bienvenida({ referralCode: null }),
+      pedidoRegistrado(orderInput),
+      beneficioReferido({ rewardCents: 1500 }),
+    ]) {
+      expect(email.html).toContain(brand.legalName)
+      expect(email.html).toContain(brand.ruc)
+      expect(email.html).toContain(brand.email)
+      expect(email.text).toContain(brand.ruc)
+    }
+  })
+
+  it("los correos de beneficios ofrecen el enlace de baja y la baja por respuesta", () => {
+    const email = beneficioReferido({ rewardCents: 1500, unsubscribeUrl: url })
+    expect(email.html).toContain(escapeHtml(url))
+    expect(email.html).toContain("Dejar de recibir estos correos")
+    expect(email.text).toContain(url)
+    expect(email.text).toContain("BAJA")
+  })
+
+  it("sin enlace, la baja se ofrece por respuesta al correo", () => {
+    const email = bienvenida({ referralCode: null, unsubscribeUrl: null })
+    expect(email.html).toContain("BAJA")
+    expect(email.text).toContain("BAJA")
+  })
+
+  it("los avisos de servicio explican por qué llegan y enlazan la baja de beneficios", () => {
+    const email = pedidoRegistrado({ ...orderInput, unsubscribeUrl: url })
+    expect(email.html).toContain("Aviso de servicio")
+    expect(email.html).toContain("Dejar de recibir beneficios y novedades")
+  })
+
+  it("los correos de seguridad declaran que no contienen publicidad", () => {
+    expect(renderAuthTemplates().confirmation).toContain("no contiene publicidad")
+    expect(renderAuthTemplates().recovery).toContain("no contiene publicidad")
+  })
+})

@@ -11,6 +11,25 @@ Market envía correos desde dos lugares. Ambos usan las mismas plantillas (`src/
 | Beneficio por invitación | App (Resend) | Primer pedido de la persona invitada | `beneficioReferido` |
 | Incidencia resuelta | App (Resend) | Administración resuelve una incidencia | `incidenciaResuelta` |
 
+## Baja de correos y requisitos legales (Perú)
+
+Normas: Ley 28493 (correo comercial) y su reglamento, Código de Protección y Defensa del Consumidor (art. 58, modificado por la Ley 32323) y Ley 29733 (datos personales).
+
+| Tipo | Correos | Baja |
+|---|---|---|
+| Seguridad | Confirmación de cuenta, recuperación de contraseña | No aplica: los pide la persona y no tienen publicidad. El pie lo declara. |
+| Servicio | Pedido registrado, incidencia resuelta | Se envían siempre (son parte del servicio contratado). Incluyen el enlace para dejar de recibir beneficios. |
+| Beneficios | Bienvenida, saldo por referidos | Dejan de enviarse cuando la persona se da de baja (`perfiles.correos_baja_en`). |
+
+Todos los correos identifican al remitente (razón social, RUC, domicilio y correo de contacto) y explican por qué llegan.
+
+Formas de darse de baja:
+1. Enlace firmado del pie → `/correos/baja?t=…`. Pide confirmar con un botón, para que los antivirus que abren enlaces no den de baja por error. Permite volver a suscribirse.
+2. Baja en un clic de Gmail, Outlook y Apple Mail: cabecera `List-Unsubscribe` + `List-Unsubscribe-Post` → `POST /api/correos/baja?t=…`.
+3. Responder o escribir a la dirección de contacto con la palabra BAJA (exigido por la Ley 28493). Quien atiende el buzón la registra en Supabase (`perfiles.correos_baja_en = now()`) en un máximo de 2 días.
+
+Si algún día se envían campañas de publicidad (ofertas, promociones): solo a quien dio consentimiento previo y expreso para publicidad (distinto del consentimiento de datos del registro), con la palabra PUBLICIDAD en el asunto si la norma lo exige, y respetando la baja. Las campañas no están implementadas.
+
 ## Cómo editar
 
 1. Cambia el código en `src/emails/layout.ts` (estructura y colores) o `src/emails/templates.ts` (textos y datos).
@@ -22,7 +41,7 @@ Las cifras (mínimo, envío gratis, porcentaje de adelanto, cierre, ventana de e
 
 ## Configuración en Supabase (una vez por proyecto)
 
-En el panel de Supabase: **Authentication → Email Templates**.
+En el panel de Supabase: **Authentication → Emails → Templates**. Supabase solo permite editar las plantillas cuando el proyecto tiene **SMTP propio** (sin SMTP muestra "Set up custom SMTP to edit templates" y usa las plantillas por defecto en inglés). Orden: primero SMTP, luego plantillas.
 
 - **Confirm signup:** asunto `Confirma tu correo en Market`. Pega el contenido de `supabase/templates/confirmation.html`.
 - **Reset password:** asunto `Tu código para restablecer tu contraseña`. Pega el contenido de `supabase/templates/recovery.html`.

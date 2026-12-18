@@ -168,7 +168,7 @@ export async function placeOrderAction(input: PlaceOrderInput): Promise<ActionRe
           }
 
           // Beneficio para quien invitó: se acredita con el primer pedido de la persona invitada.
-          let referrerEmail: string | null = null
+          let referrer: { id: string; email: string; emailOptOutAt: Date | null } | null = null
           if (isFirstOrder && profile.referredById) {
             await tx.creditEntry.create({
               data: {
@@ -178,7 +178,7 @@ export async function placeOrderAction(input: PlaceOrderInput): Promise<ActionRe
                 note: `Referido ${profile.email} · pedido ${code}`,
               },
             })
-            referrerEmail = (await tx.profile.findUnique({ where: { id: profile.referredById }, select: { email: true } }))?.email ?? null
+            referrer = await tx.profile.findUnique({ where: { id: profile.referredById }, select: { id: true, email: true, emailOptOutAt: true } })
           }
 
           await tx.profile.update({
@@ -213,7 +213,7 @@ export async function placeOrderAction(input: PlaceOrderInput): Promise<ActionRe
           })
           return {
             code,
-            referrerEmail,
+            referrer,
             mail: {
               code,
               deliveryLabel: `${weekdayName(settings.deliveryWeekday)} ${formatLimaDate(draft.deliveryDate)}`,
@@ -240,8 +240,8 @@ export async function placeOrderAction(input: PlaceOrderInput): Promise<ActionRe
         { isolationLevel: Prisma.TransactionIsolationLevel.Serializable, timeout: 15_000 },
       )
       // Correos después del commit: si fallan, el pedido ya quedó registrado.
-      await notifyOrderPlaced(profile.email, placed.mail)
-      if (placed.referrerEmail) await notifyReferralReward(placed.referrerEmail, REFERRAL_REWARD_CENTS)
+      await notifyOrderPlaced(profile, placed.mail)
+      if (placed.referrer) await notifyReferralReward(placed.referrer, REFERRAL_REWARD_CENTS)
       return ok({ code: placed.code })
     } catch (error) {
       if (error instanceof DraftFailure) return fail(error.message, error.code)

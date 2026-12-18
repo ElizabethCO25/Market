@@ -125,7 +125,7 @@ export async function ensureProfile(user: { id: string; email?: string | null; u
   // Bienvenida una sola vez, al crear el perfil. Si dos peticiones lo crean a la vez, pueden llegar dos.
   if (profile.email) {
     const settings = await loadStoreSettings()
-    await notifyWelcome(profile.email, profile.referralCode, settings)
+    await notifyWelcome(profile, settings)
   }
   return profile
 }
