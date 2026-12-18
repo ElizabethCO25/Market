@@ -133,6 +133,13 @@
   }
 }
 
+/* Escenario de la foto del producto: halo verde suave detrás del recorte PNG. */
+@utility product-stage {
+  background:
+    radial-gradient(ellipse 70% 55% at 50% 58%, color-mix(in oklab, var(--accent) 85%, transparent) 0%, transparent 72%),
+    var(--surface-low);
+}
+
 @layer base {
   * {
     @apply border-border outline-ring/50;

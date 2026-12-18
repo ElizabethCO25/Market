@@ -5,10 +5,10 @@
  *  - peso-o-unidad: precio por kg; la unidad se estima con `weight` gramos.
  *  - unidad / atado: precio por pieza o atado; `weight` es el peso aproximado.
  *  - paquete: envase de `weight` gramos con precio fijo.
- * `photo`: archivo original de la carpeta ProductosMarket (se convierte a public/products/<slug>.webp).
+ * `photo`: archivo original de la carpeta ProductosMarket (se convierte a public/products/<slug>.png, sin fondo; ver scripts/fotos).
  * Generar el SQL de carga: npx tsx scripts/catalog-sql.ts > /tmp/catalogo.sql
  */
-import type { PresentationId } from "../../src/domain/presentation"
+import { getPresentation, type PresentationId } from "../../src/domain/presentation"
 
 export interface CatalogItem {
   slug: string
@@ -95,3 +95,26 @@ export const CATALOG: CatalogItem[] = [
   { slug: "hierbabuena", name: "Hierbabuena", category: "hierbas", presentation: "atado", price: 99, weight: 80, description: "Atado de hierbabuena para infusiones y sopas.", photo: "hierbabuena.jpg" },
   { slug: "cebolla-china", name: "Cebolla china", category: "hierbas", presentation: "atado", price: 599, weight: 200, description: "Atado de cebolla china para chaufa y sopas.", photo: "cebolla china.jpg" },
 ]
+
+/** Campos normalizados de un producto del catálogo (los usan el SQL de carga y la vista previa sin base de datos). */
+export function catalogRow(item: CatalogItem, index: number) {
+  const p = getPresentation(item.presentation)
+  const minGrams = item.min ?? 500
+  const unitWeightGrams = p.sellMode === "KG" ? 0 : (item.weight ?? 0)
+  if (p.sellMode !== "KG" && unitWeightGrams <= 0) throw new Error(`Falta el peso de ${item.slug}`)
+  return {
+    slug: item.slug,
+    name: item.name,
+    description: item.description,
+    categorySlug: item.category,
+    imageUrl: item.photo ? `/products/${item.slug}.png` : null,
+    sellMode: p.sellMode,
+    unitLabel: p.unitLabel(unitWeightGrams),
+    unitShort: p.unitShort,
+    priceCents: item.price,
+    minGrams,
+    stepGrams: minGrams === 1000 ? 500 : minGrams,
+    unitWeightGrams,
+    sortOrder: index + 1,
+  }
+}
