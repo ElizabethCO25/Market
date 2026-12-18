@@ -94,7 +94,7 @@ function OrderDetail({ order }: { order: OrderDTO }) {
         </div>
       )}
 
-      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_360px] lg:items-start">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_360px] lg:items-start">
         <div className="flex flex-col gap-6">
           <section className="flex flex-col gap-4 rounded-xl border border-border bg-card p-5 shadow-card">
             <div className="flex items-center justify-between gap-3">

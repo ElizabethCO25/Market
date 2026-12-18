@@ -64,7 +64,7 @@ interface DemoCredit {
 }
 
 interface DemoDb {
-  version: 1
+  version: 2
   sessionUserId: string | null
   recoveryEmail: string | null
   users: DemoUser[]
@@ -190,18 +190,18 @@ async function seed(settings: StoreSettings, catalog: Catalog): Promise<DemoDb> 
     formatOrderCode(lastWeek, 4),
     lastWeek,
     "ENTREGADO",
-    [line("palta-fuerte", "kg", 1000, 1040), line("tomate-italiano", "kg", 1000), line("fresa-seleccionada", "kg", 1000), line("culantro-fresco", "unit", 2)],
+    [line("palta-fuerte", "kg", 1000, 1040), line("zanahoria", "kg", 1000), line("uva-verde-sin-pepa", "kg", 1000), line("culantro", "unit", 2)],
     [lastWeek, new Date(lastWeek.getTime() + 25 * 60000), new Date(lastWeek.getTime() + days(2)), new Date(lastWeek.getTime() + days(3)), new Date(lastWeek.getTime() + days(3) + 3 * 3600000)],
   )
   const current = makeOrder(
     formatOrderCode(thisWeek, 1),
     thisWeek,
     "ADELANTO_CONFIRMADO",
-    [line("palta-fuerte", "kg", 1500), line("tomate-italiano", "kg", 1000), line("fresa-seleccionada", "kg", 1000), line("lechuga-seda", "unit", 2)],
+    [line("palta-fuerte", "kg", 1500), line("zanahoria", "kg", 1000), line("uva-verde-sin-pepa", "kg", 1000), line("lechuga-americana", "unit", 2)],
     [thisWeek, new Date(thisWeek.getTime() + 25 * 60000)],
   )
   return {
-    version: 1,
+    version: 2,
     sessionUserId: null,
     recoveryEmail: null,
     users: [
@@ -249,8 +249,8 @@ async function seed(settings: StoreSettings, catalog: Catalog): Promise<DemoDb> 
         confirmedFor: null,
         items: [
           { productId: find("palta-fuerte")!.id, mode: "kg", value: 1500 },
-          { productId: find("tomate-italiano")!.id, mode: "kg", value: 1000 },
-          { productId: find("fresa-seleccionada")!.id, mode: "kg", value: 1000 },
+          { productId: find("zanahoria")!.id, mode: "kg", value: 1000 },
+          { productId: find("uva-verde-sin-pepa")!.id, mode: "kg", value: 1000 },
         ],
       },
     ],
@@ -270,7 +270,7 @@ export function createDemoGateway(getContext: () => { catalog: Catalog; settings
   async function db(): Promise<DemoDb> {
     if (cache) return cache
     const stored = load()
-    if (stored?.version === 1) {
+    if (stored?.version === 2) {
       cache = stored
       return stored
     }

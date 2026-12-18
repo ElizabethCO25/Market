@@ -47,8 +47,8 @@ export function AuthShell({
         <ArrowLeft className="size-5" aria-hidden /> Volver a la tienda
       </Link>
 
-      <div className="mt-14 grid w-full max-w-md items-stretch gap-3 rounded-3xl border border-white/60 bg-white/95 p-3 shadow-2xl backdrop-blur-xl sm:mt-0 md:max-w-5xl md:grid-cols-12">
-        <section className="flex flex-col justify-center gap-5 px-4 py-6 sm:px-7 sm:py-8 md:col-span-5 [&_[data-slot=input]]:rounded-full [&_[data-slot=input]]:bg-surface-low">
+      <div className="mt-14 grid w-full max-w-md grid-cols-1 items-stretch gap-3 rounded-3xl border border-white/60 bg-white/95 p-3 shadow-2xl backdrop-blur-xl sm:mt-0 md:max-w-5xl md:grid-cols-12">
+        <section className="flex min-w-0 flex-col justify-center gap-5 px-4 py-6 sm:px-7 sm:py-8 md:col-span-5 [&_[data-slot=input]]:rounded-full [&_[data-slot=input]]:bg-surface-low">
           <div className="flex flex-col items-center gap-2 text-center">
             <Link href="/" aria-label="Ir a la tienda" className="rounded-xl focus-visible:ring-[3px] focus-visible:ring-ring/40 focus-visible:outline-none">
               <FullLogo />
