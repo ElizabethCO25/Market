@@ -2,12 +2,14 @@
 
 /** Formulario de registro: datos, consentimiento de datos personales y código de invitación opcional. */
 
-import { CircleCheck, Gift, MailCheck } from "lucide-react"
+import { CircleCheck, Gift, MailCheck, Truck } from "lucide-react"
 import Link from "next/link"
 import { useRouter, useSearchParams } from "next/navigation"
 import { useState } from "react"
 import { AuthShell } from "@/components/account/auth-shell"
+import type { AuthHighlights } from "@/components/account/auth-shell"
 import { GoogleButton } from "@/components/account/google-button"
+import { useStore } from "@/components/store/store-provider"
 import { describedBy, Field } from "@/components/forms/field"
 import { FormAlert } from "@/components/forms/form-alert"
 import { PasswordInput } from "@/components/forms/password-input"
@@ -38,6 +40,12 @@ export function RegisterForm() {
   const [pending, setPending] = useState(false)
   const [done, setDone] = useState<Done>(null)
   const reward = formatPEN(REFERRAL_REWARD_CENTS)
+  const { settings } = useStore()
+  const highlights: AuthHighlights = {
+    badge: { icon: Truck, text: `Entregas los domingos · ${settings.deliveryWindow.replace("–", " a ")} h` },
+    card: { title: `${reward} para ambos`, body: "Usa un código de invitación y obtén saldo a favor desde tu primer pedido." },
+    pill: "Piloto Lima · Frutas y verduras del día",
+  }
 
   const checkCode = async () => {
     if (!code.trim()) return setCodeState("idle")
@@ -47,7 +55,7 @@ export function RegisterForm() {
 
   if (done?.kind === "verify") {
     return (
-      <AuthShell title="Revisa tu correo" intro="Crea tu cuenta para pedir frutas y verduras frescas cada domingo.">
+      <AuthShell title="Revisa tu correo" highlights={highlights}>
         <FormAlert tone="success" title="Te enviamos un enlace de confirmación">
           <p>
             Abre el correo que enviamos a <strong>{done.email}</strong> y toca el enlace para activar tu cuenta. Si no lo ves,
@@ -63,7 +71,7 @@ export function RegisterForm() {
 
   if (done?.kind === "benefit") {
     return (
-      <AuthShell title="Beneficio confirmado" intro="Crea tu cuenta para pedir frutas y verduras frescas cada domingo.">
+      <AuthShell title="Beneficio confirmado" highlights={highlights}>
         <div className="flex flex-col items-center gap-3 text-center">
           <span className="flex size-14 items-center justify-center rounded-full bg-accent text-primary">
             <CircleCheck className="size-8" aria-hidden />
@@ -91,10 +99,10 @@ export function RegisterForm() {
   return (
     <AuthShell
       title="Crear cuenta"
-      intro="Crea tu cuenta para pedir frutas y verduras frescas cada domingo."
+      highlights={highlights}
       footer={
-        <p className="text-muted-foreground">
-          Ya tengo cuenta ·{" "}
+        <p>
+          ¿Ya tienes cuenta?{" "}
           <Link href="/ingresar" className="font-semibold text-primary underline-offset-4 hover:underline">
             Iniciar sesión
           </Link>
@@ -134,30 +142,27 @@ export function RegisterForm() {
         }}
       >
         {error && <FormAlert>{error}</FormAlert>}
-        <Field id="email" label="Correo electrónico">
-          <Input {...describedBy("email")} type="email" autoComplete="email" inputMode="email" placeholder="tu@correo.pe" value={email} onChange={(e) => setEmail(e.target.value)} />
+        <Field id="email" label="Correo electrónico" srOnlyLabel>
+          <Input {...describedBy("email")} type="email" autoComplete="email" inputMode="email" placeholder="Correo electrónico" value={email} onChange={(e) => setEmail(e.target.value)} />
         </Field>
-        <Field id="password" label="Contraseña" error={errors.password}>
-          <PasswordInput {...describedBy("password", errors.password)} autoComplete="new-password" placeholder="Mínimo 8 caracteres" value={password} onChange={(e) => setPassword(e.target.value)} />
+        <Field id="password" label="Contraseña" error={errors.password} srOnlyLabel>
+          <PasswordInput {...describedBy("password", errors.password)} autoComplete="new-password" placeholder="Contraseña (mín. 8 caracteres)" value={password} onChange={(e) => setPassword(e.target.value)} />
         </Field>
-        <Field id="confirm" label="Confirmar contraseña" error={errors.confirm}>
-          <PasswordInput {...describedBy("confirm", errors.confirm)} autoComplete="new-password" placeholder="Repite tu contraseña" value={confirm} onChange={(e) => setConfirm(e.target.value)} />
+        <Field id="confirm" label="Confirmar contraseña" error={errors.confirm} srOnlyLabel>
+          <PasswordInput {...describedBy("confirm", errors.confirm)} autoComplete="new-password" placeholder="Confirmar contraseña" value={confirm} onChange={(e) => setConfirm(e.target.value)} />
         </Field>
         <Field
           id="code"
-          label={
-            <span className="flex flex-wrap items-center gap-x-2">
-              Código de invitación <span className="text-body-sm font-normal text-muted-foreground">{reward} para ambos · Opcional</span>
-            </span>
-          }
+          label={`Código de invitación (opcional · ${reward} para ambos)`}
+          srOnlyLabel
           error={codeState === "invalid" ? "El código no existe o ya no está vigente." : undefined}
         >
           <div className="relative">
             <Gift className="pointer-events-none absolute top-1/2 left-4 size-5 -translate-y-1/2 text-muted-foreground" aria-hidden />
             <Input
               {...describedBy("code", codeState === "invalid" ? "x" : undefined)}
-              className="pl-12 uppercase"
-              placeholder="Ej. MKT-SOFIA15 (si te invitaron)"
+              className="pl-12 uppercase placeholder:normal-case"
+              placeholder="Código de invitación (opcional)"
               autoComplete="off"
               value={code}
               onChange={(e) => {
@@ -174,7 +179,7 @@ export function RegisterForm() {
           )}
         </Field>
         <div className="flex flex-col gap-1">
-          <label className="flex items-start gap-3 text-body-md">
+          <label className="flex items-start gap-3 px-1 text-body-sm">
             <Checkbox checked={consent} onCheckedChange={(v) => setConsent(v === true)} aria-invalid={!!errors.consent} className="mt-0.5" />
             <span>
               Autorizo el tratamiento de mis datos personales según la{" "}

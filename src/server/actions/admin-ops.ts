@@ -12,9 +12,11 @@ import { dbDateFromKey } from "@/domain/schedule"
 import { DEFAULT_SETTINGS, type StoreSettings } from "@/domain/settings"
 import type { ActionResult } from "@/features/types"
 import type { Prisma } from "@/generated/prisma/client"
+import { getSupabaseAdminClient, PRODUCT_BUCKET } from "@/lib/supabase/admin"
 import { AdminError, adminRun, audit } from "../admin/run"
 import { generateStandingOrders, type StandingRunResult } from "../admin/standing"
 import { getDb } from "../db"
+import type { Staff } from "../staff"
 import { sendEmail } from "../email"
 import { notifyIncidentResolved } from "../notifications"
 import { loadStoreSettings, SETTINGS_TAG } from "../settings"
@@ -161,6 +163,54 @@ export async function saveSettingsAction(input: z.input<typeof settingsSchema>):
       await audit(tx, staff, "configuracion.editar", "configuracion", "store", before as Prisma.InputJsonValue, next as Prisma.InputJsonValue)
     })
     updateTag(SETTINGS_TAG)
+    return { ok: true, data: null }
+  })
+}
+
+/* ───────────── Foto de las pantallas de acceso ───────────── */
+
+const LOGIN_IMAGE_TYPES: Record<string, string> = { "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp" }
+const MAX_LOGIN_IMAGE_BYTES = 2 * 1024 * 1024
+
+/** Guarda la foto de fondo del login (tienda y panel) en la configuración, con auditoría. */
+async function saveLoginImage(staff: Staff, url: string | null) {
+  await getDb().$transaction(async (tx) => {
+    const row = await tx.setting.findUnique({ where: { key: "store" } })
+    const prev = (row?.value as Record<string, unknown> | null) ?? {}
+    const stored = { ...prev, loginImageUrl: url }
+    await tx.setting.upsert({
+      where: { key: "store" },
+      create: { key: "store", value: stored as Prisma.InputJsonValue, updatedById: staff.id },
+      update: { value: stored as Prisma.InputJsonValue, updatedById: staff.id },
+    })
+    await audit(tx, staff, "configuracion.foto_acceso", "configuracion", "store", { loginImageUrl: (prev.loginImageUrl as string | null) ?? null }, { loginImageUrl: url })
+  })
+  updateTag(SETTINGS_TAG)
+}
+
+/** Sube una nueva foto de fondo para las pantallas de acceso (solo administración). */
+export async function uploadLoginImageAction(form: FormData): Promise<ActionResult<{ url: string }>> {
+  return adminRun("ADMINISTRADORA", async (staff) => {
+    const file = form.get("file")
+    if (!(file instanceof File)) throw new AdminError("Elige una imagen.")
+    const ext = LOGIN_IMAGE_TYPES[file.type]
+    if (!ext) throw new AdminError("Usa una imagen JPG, PNG o WebP.")
+    if (file.size > MAX_LOGIN_IMAGE_BYTES) throw new AdminError("La imagen pesa más de 2 MB.")
+    const supabase = getSupabaseAdminClient()
+    if (!supabase) throw new AdminError("Falta configurar Supabase Storage en el servidor.")
+    const path = `acceso/${crypto.randomUUID()}.${ext}`
+    const { error } = await supabase.storage.from(PRODUCT_BUCKET).upload(path, file, { contentType: file.type, upsert: false })
+    if (error) throw new AdminError("No pudimos subir la imagen. Inténtalo otra vez.")
+    const { data } = supabase.storage.from(PRODUCT_BUCKET).getPublicUrl(path)
+    await saveLoginImage(staff, data.publicUrl)
+    return { ok: true, data: { url: data.publicUrl } }
+  })
+}
+
+/** Vuelve a la foto de acceso por defecto de la marca. */
+export async function resetLoginImageAction(): Promise<ActionResult> {
+  return adminRun("ADMINISTRADORA", async (staff) => {
+    await saveLoginImage(staff, null)
     return { ok: true, data: null }
   })
 }

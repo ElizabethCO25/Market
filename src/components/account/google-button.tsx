@@ -47,7 +47,7 @@ export function GoogleButton({ next, onDone, onError }: { next: string; onDone: 
         </Badge>
       </Button>
       <div className="flex items-center gap-3 text-body-sm text-muted-foreground" aria-hidden>
-        <span className="h-px flex-1 bg-border" /> o ingresa con tu correo <span className="h-px flex-1 bg-border" />
+        <span className="h-px flex-1 bg-border" /> o con tu correo <span className="h-px flex-1 bg-border" />
       </div>
     </>
   )
