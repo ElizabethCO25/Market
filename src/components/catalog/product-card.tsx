@@ -33,9 +33,14 @@ export function ProductCard({ product, variant = "grid" }: { product: CatalogPro
         variant === "rail" && "w-40 shrink-0 sm:w-44",
       )}
     >
-      <div className="relative rounded-md bg-surface-low p-1.5">
-        <div className={cn("relative w-full overflow-hidden rounded-md", variant === "rail" ? "h-24" : "h-28 sm:h-36")}>
-          <ProductImage product={product} sizes="(min-width: 1024px) 220px, 45vw" />
+      <div className="product-stage relative rounded-md p-1">
+        {/* La foto va recortada (PNG sin fondo): llena el escenario, flota con sombra y se mueve al pasar el cursor. */}
+        <div className={cn("relative w-full", variant === "rail" ? "h-28" : "h-32 sm:h-40")}>
+          <ProductImage
+            product={product}
+            sizes="(min-width: 1024px) 240px, 50vw"
+            className="drop-shadow-[0_10px_10px_rgb(16_40_24/0.2)] scale-[1.06] motion-safe:transition-transform motion-safe:duration-500 motion-safe:ease-out motion-safe:group-hover:-translate-y-1 motion-safe:group-hover:scale-[1.14] motion-safe:group-hover:-rotate-2"
+          />
         </div>
         {product.promoLabel && !soldOut && (
           <span className="absolute top-1.5 left-1.5 z-10 rounded-full bg-secondary px-2 py-0.5 text-label-sm text-secondary-foreground">

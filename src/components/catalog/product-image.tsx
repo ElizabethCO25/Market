@@ -22,7 +22,7 @@ export function ProductImage({
       <div
         role="img"
         aria-label={product.name}
-        className={cn("flex size-full flex-col items-center justify-center gap-1 bg-accent/60 text-verde-bosque", soldOut && "opacity-60 grayscale", className)}
+        className={cn("flex size-full flex-col items-center justify-center gap-1 bg-accent/60 text-verde-bosque", soldOut && "opacity-60 grayscale")}
       >
         <CategoryIcon icon={CATEGORY_ICON_BY_SLUG[product.categorySlug] ?? "leaf"} className="size-8" />
         <span className="px-2 text-center text-label-sm text-verde-bosque/80">Foto pronto</span>

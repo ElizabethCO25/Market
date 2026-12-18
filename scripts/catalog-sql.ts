@@ -4,18 +4,13 @@
  * - Desactiva (activo = false) los productos que no están en el catálogo. No borra nada.
  * Uso: npx tsx scripts/catalog-sql.ts > /tmp/catalogo.sql   (luego ejecutarlo en el SQL editor)
  */
-import { getPresentation } from "../src/domain/presentation"
-import { CATALOG } from "../prisma/data/catalogo"
+import { CATALOG, catalogRow } from "../prisma/data/catalogo"
 
 const q = (v: string) => `'${v.replace(/'/g, "''")}'`
 const rows = CATALOG.map((item, i) => {
-  const p = getPresentation(item.presentation)
-  const min = item.min ?? 500
-  const step = min === 1000 ? 500 : min
-  const weight = p.sellMode === "KG" ? 0 : (item.weight ?? 0)
-  if (p.sellMode !== "KG" && weight <= 0) throw new Error(`Falta el peso de ${item.slug}`)
-  const image = item.photo ? q(`/products/${item.slug}.webp`) : "NULL"
-  return `(gen_random_uuid(), ${q(item.slug)}, ${q(item.name)}, ${q(item.description)}, (SELECT id FROM categorias WHERE slug = ${q(item.category)}), ${image}, ${q(p.sellMode)}::"SellMode", ${q(p.unitLabel(weight))}, ${q(p.unitShort)}, ${item.price}, ${min}, ${step}, ${weight}, ${i + 1}, now())`
+  const r = catalogRow(item, i)
+  const image = r.imageUrl ? q(r.imageUrl) : "NULL"
+  return `(gen_random_uuid(), ${q(r.slug)}, ${q(r.name)}, ${q(r.description)}, (SELECT id FROM categorias WHERE slug = ${q(r.categorySlug)}), ${image}, ${q(r.sellMode)}::"SellMode", ${q(r.unitLabel)}, ${q(r.unitShort)}, ${r.priceCents}, ${r.minGrams}, ${r.stepGrams}, ${r.unitWeightGrams}, ${r.sortOrder}, now())`
 })
 
 console.log(`BEGIN;
