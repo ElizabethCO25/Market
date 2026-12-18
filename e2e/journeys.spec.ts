@@ -95,8 +95,14 @@ test("administración cambia un precio con MFA y la tienda lo refleja", async ({
   const input = `${Math.floor(cents / 100)},${String(cents % 100).padStart(2, "0")}`
   await page.goto("/panel/productos")
   const row = page.locator("tr", { hasText: "Tomate italiano" })
-  await row.locator("input[id^=price-]").fill(input)
-  await row.getByRole("button", { name: "Guardar" }).click()
+  // Si se escribe antes de que React hidrate la fila, el valor se pierde y "Guardar" no aparece:
+  // reintentar hasta que la fila responda.
+  const save = row.getByRole("button", { name: "Guardar" })
+  await expect(async () => {
+    await row.locator("input[id^=price-]").fill(input)
+    await expect(save).toBeVisible({ timeout: 1_000 })
+  }).toPass({ timeout: 20_000 })
+  await save.click()
   await expect(page.getByText("Precio guardado").first()).toBeVisible()
 
   await page.goto("/")
