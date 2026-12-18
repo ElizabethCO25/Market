@@ -129,7 +129,7 @@ function StandingEditor({ viewer, standing, addresses }: { viewer: Viewer; stand
     <div className="mx-auto flex max-w-5xl flex-col gap-6 px-4 py-6 sm:px-6 lg:px-8 lg:py-10">
       <PageHeader title="Pedido fijo semanal" description={`Entrega cada domingo · ${settings.deliveryWindow} h`} />
 
-      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_360px] lg:items-start">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_360px] lg:items-start">
         <div className="flex flex-col gap-6">
           {standing && (
             <section className="flex flex-col gap-3 rounded-xl border border-border bg-card p-5 shadow-card">
