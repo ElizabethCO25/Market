@@ -16,6 +16,7 @@
     "postinstall": "prisma generate",
     "preview:static": "STATIC_EXPORT=1 NEXT_PUBLIC_BASE_PATH=/market next build && node scripts/export-static.mjs",
     "staff:grant": "tsx prisma/grant-staff.ts",
+    "emails:build": "tsx scripts/build-auth-emails.ts",
     "test:e2e": "playwright test"
   },
   "dependencies": {
