@@ -5,6 +5,8 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y 
 ## [Sin publicar]
 
 ### Agregado
+- Presentaciones de venta: por kilo, por peso o unidad, por unidad, **por atado** y por paquete de peso fijo. Selector en el panel (ficha y tabla de productos) y textos en la tienda ("1 atado", "2 atados", "S/ 2,39 / atado").
+- Catálogo real de 64 productos (`prisma/data/catalogo.ts`) con 62 fotos optimizadas en `public/products` y generador de SQL de carga (`scripts/catalog-sql.ts`).
 - Comentarios de cabecera en todos los archivos de `src`, `prisma` y `e2e`, y JSDoc en las funciones exportadas de dominio, servidor, hooks, stores y librerías.
 - Plantillas de correo con el diseño de la plataforma (`src/emails`): confirmación de cuenta, recuperación de contraseña, bienvenida, pedido registrado con adelanto, incidencia resuelta y beneficio por referido. Cifras y datos salen del dominio (mínimo, envío, cierre, entrega, marca).
 - Correos transaccionales conectados: bienvenida al crear el perfil, pedido registrado, beneficio por referido (primer pedido del invitado) e incidencia resuelta. Se envían después del commit y nunca revierten la operación.

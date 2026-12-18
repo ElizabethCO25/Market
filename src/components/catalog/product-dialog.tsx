@@ -8,6 +8,7 @@ import { useStore } from "@/components/store/store-provider"
 import { Button } from "@/components/ui/button"
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog"
 import { formatPEN } from "@/domain/money"
+import { unitsWord } from "@/domain/presentation"
 import {
   allowedModes,
   defaultMode,
@@ -138,7 +139,7 @@ function ProductDetail({ product, onDone }: { product: CatalogProduct; onDone: (
                     />
                   )}
                   <span className="flex flex-col">
-                    <span className="text-title-md">{isKg ? "Peso" : single ? product.unitLabel : "Unidades"}</span>
+                    <span className="text-title-md">{isKg ? "Peso" : single ? product.unitLabel : capitalize(unitsWord(product.unitShort))}</span>
                     {!isKg && config.sellMode === "BOTH" && (
                       <span className="text-body-sm text-muted-foreground">{formatGrams(config.unitWeightGrams)} aprox. por unidad</span>
                     )}
@@ -146,7 +147,7 @@ function ProductDetail({ product, onDone }: { product: CatalogProduct; onDone: (
                 </label>
                 {selected || single ? (
                   <Stepper
-                    label={isKg ? "peso" : "unidades"}
+                    label={isKg ? "peso" : unitsWord(product.unitShort)}
                     valueText={valueText}
                     onDecrement={() => change(m, -1)}
                     onIncrement={() => change(m, 1)}
@@ -156,7 +157,7 @@ function ProductDetail({ product, onDone }: { product: CatalogProduct; onDone: (
                   <button
                     type="button"
                     onClick={() => setMode(m)}
-                    aria-label={`Elegir ${isKg ? "peso" : "unidades"}`}
+                    aria-label={`Elegir ${isKg ? "peso" : unitsWord(product.unitShort)}`}
                     className="flex size-11 items-center justify-center rounded-full bg-muted hover:bg-accent"
                   >
                     <Plus className="size-5" aria-hidden />
@@ -198,4 +199,8 @@ function ProductDetail({ product, onDone }: { product: CatalogProduct; onDone: (
       </div>
     </div>
   )
+}
+
+function capitalize(text: string): string {
+  return text.charAt(0).toUpperCase() + text.slice(1)
 }

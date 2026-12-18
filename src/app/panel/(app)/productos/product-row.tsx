@@ -2,6 +2,7 @@
 
 /** Fila editable de producto: precio, modo de venta, mínimo y agotado. */
 
+import { detectPresentation, PRESENTATIONS, type PresentationId } from "@/domain/presentation"
 import { Pencil, Plus } from "lucide-react"
 import Image from "next/image"
 import Link from "next/link"
@@ -33,11 +34,7 @@ export interface RowProduct {
   isAvailable: boolean
 }
 
-const MODES = [
-  { value: "BOTH", label: "Peso y/o unidad" },
-  { value: "KG", label: "Solo por peso" },
-  { value: "UNIT", label: "Solo por unidad" },
-] as const
+const MODES = PRESENTATIONS.map((p) => ({ value: p.id, label: p.label }))
 const MINIMUMS = [250, 500, 1000]
 
 export function ProductRow({ product }: { product: RowProduct }) {
@@ -75,14 +72,14 @@ export function ProductRow({ product }: { product: RowProduct }) {
       <td className={`${td} text-muted-foreground`}>{product.category}</td>
       <td className={td}>
         <label className="sr-only" htmlFor={`mode-${product.id}`}>
-          Modo de venta de {product.name}
+          Presentación de {product.name}
         </label>
         <select
           id={`mode-${product.id}`}
-          className={`${inputClass} w-40`}
-          value={product.sellMode}
+          className={`${inputClass} w-52`}
+          value={detectPresentation(product.sellMode, product.unitShort)}
           disabled={pending}
-          onChange={(e) => save({ id: product.id, sellMode: e.target.value as RowProduct["sellMode"] }, "Modo de venta actualizado")}
+          onChange={(e) => save({ id: product.id, presentation: e.target.value as PresentationId }, "Presentación actualizada")}
         >
           {MODES.map((m) => (
             <option key={m.value} value={m.value}>

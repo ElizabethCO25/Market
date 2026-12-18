@@ -11,6 +11,7 @@ import { Card } from "@/components/panel/filters"
 import { centsToInput, inputClass, MiniField } from "@/components/panel/form-bits"
 import { Button } from "@/components/ui/button"
 import { formatPEN, parseSoles } from "@/domain/money"
+import { detectPresentation, getPresentation, PRESENTATIONS, type PresentationId } from "@/domain/presentation"
 import { formatGrams } from "@/domain/quantity"
 import { assetPath } from "@/lib/asset"
 import { cn } from "@/lib/utils"
@@ -76,6 +77,7 @@ export function ProductForm({ categories, product }: { categories: { id: string;
     imageUrl: product?.imageUrl ?? "",
   })
   const set = <K extends keyof typeof f>(k: K, v: (typeof f)[K]) => setF((s) => ({ ...s, [k]: v }))
+  const presentation = detectPresentation(f.sellMode, f.unitShort)
   const regular = safeCents(f.price)
   const promoCents = f.promo ? safeCents(f.promoPrice) : null
   const shown = promoCents ?? regular
@@ -130,13 +132,23 @@ export function ProductForm({ categories, product }: { categories: { id: string;
 
         <Card className="flex flex-col gap-4 p-5">
           <h2 className="text-title-md">2. Reglas de venta y precio</h2>
-          <p className="-mt-3 text-body-sm text-muted-foreground">Define si se vende por gramos, por unidad o ambos, y su mínimo.</p>
+          <p className="-mt-3 text-body-sm text-muted-foreground">Elige la presentación: por kilo (desde gramos), por unidad, por atado o por paquete de peso fijo.</p>
           <div className="grid gap-4 md:grid-cols-2">
-            <MiniField label="Modo de venta *" id="p-mode">
-              <select id="p-mode" className={inputClass} value={f.sellMode} onChange={(e) => set("sellMode", e.target.value as Existing["sellMode"])}>
-                <option value="BOTH">Por peso y/o unidad</option>
-                <option value="KG">Solo por peso</option>
-                <option value="UNIT">Solo por unidad</option>
+            <MiniField label="Presentación *" id="p-mode">
+              <select
+                id="p-mode"
+                className={inputClass}
+                value={presentation}
+                onChange={(e) => {
+                  const p = getPresentation(e.target.value as PresentationId)
+                  setF((s) => ({ ...s, sellMode: p.sellMode, unitShort: p.unitShort, unitLabel: p.unitLabel(s.unitWeightGrams) }))
+                }}
+              >
+                {PRESENTATIONS.map((p) => (
+                  <option key={p.id} value={p.id}>
+                    {p.label}
+                  </option>
+                ))}
               </select>
             </MiniField>
             <MiniField label="Cantidad mínima y paso *" id="p-min">
@@ -163,13 +175,16 @@ export function ProductForm({ categories, product }: { categories: { id: string;
             <MiniField label="Unidad corta (kg, und, atado)" id="p-unit-short">
               <input id="p-unit-short" className={inputClass} maxLength={10} value={f.unitShort} onChange={(e) => set("unitShort", e.target.value)} />
             </MiniField>
-            <MiniField label="Peso aprox. por unidad (g)" id="p-weight">
+            <MiniField label={presentation === "paquete" ? "Gramos del paquete *" : presentation === "atado" ? "Peso aprox. por atado (g)" : "Peso aprox. por unidad (g)"} id="p-weight">
               <input
                 id="p-weight"
                 className={inputClass}
                 inputMode="numeric"
                 value={f.unitWeightGrams || ""}
-                onChange={(e) => set("unitWeightGrams", Number(e.target.value.replace(/\D/g, "")) || 0)}
+                onChange={(e) => {
+                  const grams = Number(e.target.value.replace(/\D/g, "")) || 0
+                  setF((s) => ({ ...s, unitWeightGrams: grams, ...(presentation === "paquete" ? { unitLabel: getPresentation("paquete").unitLabel(grams) } : {}) }))
+                }}
               />
             </MiniField>
             <MiniField label="Precio regular (S/) *" id="p-price">
@@ -266,7 +281,7 @@ export function ProductForm({ categories, product }: { categories: { id: string;
             <span className="flex min-w-0 flex-col">
               <span className="truncate text-title-md">{f.name || "Nombre del producto"}</span>
               <span className="text-body-sm text-muted-foreground">
-                {f.sellMode !== "UNIT" ? `Mín. ${formatGrams(f.minGrams)}` : "Por unidad"}
+                {f.sellMode !== "UNIT" ? `Mín. ${formatGrams(f.minGrams)}` : f.unitLabel}
                 {f.unitWeightGrams > 0 ? ` · ~${f.unitWeightGrams} g/ud` : ""}
               </span>
               <span className="text-label-lg text-verde-bosque">
