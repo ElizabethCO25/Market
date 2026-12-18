@@ -1,5 +1,5 @@
 // Arma una vista previa estática (modo demo) a partir de `next build` con STATIC_EXPORT=1.
-// Uso: STATIC_EXPORT=1 NEXT_PUBLIC_BASE_PATH=/Market npm run build && node scripts/export-static.mjs
+// Uso: STATIC_EXPORT=1 NEXT_PUBLIC_BASE_PATH=/market npm run build && node scripts/export-static.mjs
 import { cpSync, existsSync, mkdirSync, readdirSync, rmSync, statSync, writeFileSync } from "node:fs"
 import { dirname, join, relative } from "node:path"
 
