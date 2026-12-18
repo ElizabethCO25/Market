@@ -6,6 +6,10 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y 
 
 ### Agregado
 - Comentarios de cabecera en todos los archivos de `src`, `prisma` y `e2e`, y JSDoc en las funciones exportadas de dominio, servidor, hooks, stores y librerías.
+- Plantillas de correo con el diseño de la plataforma (`src/emails`): confirmación de cuenta, recuperación de contraseña, bienvenida, pedido registrado con adelanto, incidencia resuelta y beneficio por referido. Cifras y datos salen del dominio (mínimo, envío, cierre, entrega, marca).
+- Correos transaccionales conectados: bienvenida al crear el perfil, pedido registrado, beneficio por referido (primer pedido del invitado) e incidencia resuelta. Se envían después del commit y nunca revierten la operación.
+- `npm run emails:build` genera `supabase/templates/*.html` (confirmación y recuperación de Supabase Auth) desde la misma fuente. Una prueba detecta si los archivos quedaron desactualizados.
+- Baja de correos (Ley 28493 y Código del Consumidor, art. 58): pie legal en todas las plantillas (remitente, RUC, domicilio y motivo del envío), enlace firmado "dejar de recibir", página `/correos/baja`, baja en un clic con `List-Unsubscribe` y columna `perfiles.correos_baja_en`. Los correos de beneficios dejan de enviarse con la baja; los avisos de servicio y de seguridad se mantienen.
 - Guías del repositorio: `CONTRIBUTING.md`, `SECURITY.md`, `CHANGELOG.md`, glosario, plantillas de PR e issues, `.editorconfig`, `.nvmrc` y Dependabot.
 
 ## [0.3.0] - 2026-12-17 · Bloque 3: panel interno y salida a producción

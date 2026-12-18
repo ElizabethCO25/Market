@@ -9,8 +9,11 @@ import { buildOrderDraft, draftErrorMessage, type PricingProduct } from "@/domai
 import { formatPEN } from "@/domain/money"
 import { canTransition } from "@/domain/order-status"
 import { formatOrderCode, orderDateKey } from "@/domain/order-code"
+import { formatLimaDate, weekdayName } from "@/domain/schedule"
+import { notifyOrderPlaced, notifyReferralReward } from "../notifications"
 import { REFERRAL_REWARD_CENTS } from "@/domain/referral"
 import { nextCutoff } from "@/domain/schedule"
+import type { OrderEmailInput } from "@/emails/templates"
 import { fieldErrors, firstIssue, incidentSchema, placeOrderSchema } from "@/features/schemas"
 import type { ActionResult, OrderDTO, PlaceOrderInput, ReportIncidentInput } from "@/features/types"
 import { Prisma } from "@/generated/prisma/client"
@@ -75,7 +78,7 @@ export async function placeOrderAction(input: PlaceOrderInput): Promise<ActionRe
     const products = new Map<string, PricingProduct>(productRows.map((p) => [p.id, p]))
 
     try {
-      const code = await db.$transaction(
+      const placed = await db.$transaction(
         async (tx) => {
           const now = new Date()
           const balances = await creditBalances(tx, profile.id)
@@ -165,6 +168,7 @@ export async function placeOrderAction(input: PlaceOrderInput): Promise<ActionRe
           }
 
           // Beneficio para quien invitó: se acredita con el primer pedido de la persona invitada.
+          let referrer: { id: string; email: string; emailOptOutAt: Date | null } | null = null
           if (isFirstOrder && profile.referredById) {
             await tx.creditEntry.create({
               data: {
@@ -174,6 +178,7 @@ export async function placeOrderAction(input: PlaceOrderInput): Promise<ActionRe
                 note: `Referido ${profile.email} · pedido ${code}`,
               },
             })
+            referrer = await tx.profile.findUnique({ where: { id: profile.referredById }, select: { id: true, email: true, emailOptOutAt: true } })
           }
 
           await tx.profile.update({
@@ -206,11 +211,38 @@ export async function placeOrderAction(input: PlaceOrderInput): Promise<ActionRe
           await tx.auditLog.create({
             data: { actorId: profile.id, action: "pedido.crear", entity: "pedido", entityId: order.id, after: { code } },
           })
-          return code
+          return {
+            code,
+            referrer,
+            mail: {
+              code,
+              deliveryLabel: `${weekdayName(settings.deliveryWeekday)} ${formatLimaDate(draft.deliveryDate)}`,
+              deliveryWindow: settings.deliveryWindow,
+              addressLine: data.addressLine,
+              districtName: draft.district.name,
+              lines: draft.lines.map((l) => ({
+                name: l.productName,
+                detail: `${String(l.quantity).replace(".", ",")} ${l.unitShort}`,
+                subtotalCents: l.subtotalCents,
+              })),
+              subtotalCents: draft.totals.subtotalCents,
+              deliveryFeeCents: draft.totals.deliveryFeeCents,
+              incidentCreditCents: draft.credits.incidents,
+              referralCreditCents: draft.credits.referrals,
+              totalCents: draft.totals.totalCents,
+              advanceCents: draft.totals.advanceCents,
+              balanceCents: draft.totals.balanceCents,
+              advancePercent: settings.advancePercent,
+              settings,
+            } satisfies OrderEmailInput,
+          }
         },
         { isolationLevel: Prisma.TransactionIsolationLevel.Serializable, timeout: 15_000 },
       )
-      return ok({ code })
+      // Correos después del commit: si fallan, el pedido ya quedó registrado.
+      await notifyOrderPlaced(profile, placed.mail)
+      if (placed.referrer) await notifyReferralReward(placed.referrer, REFERRAL_REWARD_CENTS)
+      return ok({ code: placed.code })
     } catch (error) {
       if (error instanceof DraftFailure) return fail(error.message, error.code)
       if (error instanceof Prisma.PrismaClientKnownRequestError && (error.code === "P2002" || error.code === "P2034")) {

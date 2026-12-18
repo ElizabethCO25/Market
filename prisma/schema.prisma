@@ -109,6 +109,8 @@ model Profile {
   referredById       String?   @map("referido_por_id") @db.Uuid
   dataConsentAt      DateTime? @map("consentimiento_datos_en")
   deletionRequestedAt DateTime? @map("eliminacion_solicitada_en")
+  /// Baja de correos de beneficios y novedades (Ley 28493). Los avisos de servicio se siguen enviando.
+  emailOptOutAt      DateTime? @map("correos_baja_en")
   isActive           Boolean   @default(true) @map("activo")
   createdAt          DateTime  @default(now()) @map("creado_en")
   updatedAt          DateTime  @updatedAt @map("actualizado_en")
