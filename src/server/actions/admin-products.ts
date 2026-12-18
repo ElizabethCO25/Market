@@ -5,6 +5,7 @@
  * y carga masiva CSV (validar, aplicar, revertir). Cada cambio de precio guarda historial e invalida el catálogo.
  */
 
+import { detectPresentation, getPresentation } from "@/domain/presentation"
 import { refresh, updateTag } from "next/cache"
 import { z } from "zod"
 import { parseSoles } from "@/domain/money"
@@ -71,6 +72,8 @@ const quickSchema = z.object({
   id: z.uuid(),
   price: z.string().max(12).optional(),
   sellMode: z.enum(["KG", "UNIT", "BOTH"]).optional(),
+  /** Presentación (kilo, unidad, atado, paquete…): fija modo de venta y etiquetas a la vez. */
+  presentation: z.enum(["kilo", "peso-o-unidad", "unidad", "atado", "paquete"]).optional(),
   minGrams: z.number().int().min(100).max(5000).optional(),
   isAvailable: z.boolean().optional(),
 })
@@ -91,6 +94,14 @@ export async function quickUpdateProductAction(input: z.input<typeof quickSchema
       }
       const patch: Prisma.ProductUpdateInput = {}
       if (data.sellMode && data.sellMode !== product.sellMode) patch.sellMode = data.sellMode
+      if (data.presentation && data.presentation !== detectPresentation(product.sellMode, product.unitShort)) {
+        const p = getPresentation(data.presentation)
+        const weight = product.unitWeightGrams > 0 ? product.unitWeightGrams : 100
+        patch.sellMode = p.sellMode
+        patch.unitShort = p.unitShort
+        patch.unitLabel = p.unitLabel(weight)
+        if (p.sellMode !== "KG" && product.unitWeightGrams <= 0) patch.unitWeightGrams = weight
+      }
       if (data.minGrams && data.minGrams !== product.minGrams) patch.minGrams = data.minGrams
       if (data.isAvailable !== undefined && data.isAvailable !== product.isAvailable) patch.isAvailable = data.isAvailable
       if (Object.keys(patch).length) {

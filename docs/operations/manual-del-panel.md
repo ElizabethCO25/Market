@@ -23,6 +23,22 @@ Administración ve además Reclamos, Reportes, Configuración y Auditoría, y ne
 - Un precio cambiado no altera pedidos ya registrados.
 - Toda acción queda en Auditoría con nombre y hora.
 
+## Presentación de los productos
+
+Al crear o editar un producto, elige su **presentación**:
+
+| Presentación | Cómo se vende | Ejemplos |
+|---|---|---|
+| Por kilo (peso) | Por peso, desde 250 g, 500 g o 1 kg | Limón, papas, uvas |
+| Por peso o por unidad | Por peso o por unidades con peso estimado | Palta, manzana, mango |
+| Por unidad | Por pieza | Piña, coliflor, choclo |
+| Por atado | Por atado (se cuenta como unidad) | Culantro, perejil, acelga, apio |
+| Por paquete de peso fijo | Envase con gramos fijos y precio por envase | Arándano 500 g, germinados 100 g |
+
+La tienda muestra "S/ 2,39 / atado" y la cantidad como "1 atado", "2 atados". Para un paquete, indica los gramos y la etiqueta queda "Paquete de 500 g".
+
+El catálogo real se versiona en `prisma/data/catalogo.ts` y las fotos en `public/products/<slug>.webp`. Para recargarlo: `npx tsx scripts/catalog-sql.ts > catalogo.sql` y ejecutar el SQL en Supabase (actualiza por slug y oculta lo que no esté en la lista; no borra).
+
 ## Carga masiva de precios
 1. Descargar la plantilla (trae slugs y precios actuales). 2. Editar en Excel/Sheets y guardar como CSV.
 3. Subir → revisar la vista previa (errores en rojo, variaciones > 50 % en ámbar). 4. Aplicar. 5. Si algo salió mal: **Revertir** en el historial.

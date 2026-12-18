@@ -1,4 +1,5 @@
 import { roundHalfUp, type Cents } from "./money"
+import { unitNoun } from "./presentation"
 
 /**
  * Modos de venta (derivados del prototipo de Stitch):
@@ -100,8 +101,7 @@ export function formatGrams(grams: number): string {
 /** Formatea una cantidad en su modo (peso o unidades) para mostrar. */
 export function formatQuantity(q: Quantity, unitShort = "ud"): string {
   if (q.mode === "kg") return formatGrams(q.value)
-  if (unitShort === "ud" || unitShort === "und") return `${q.value} ${q.value === 1 ? "ud" : "uds"}`
-  return `${q.value} ${unitShort}`
+  return `${q.value} ${unitNoun(unitShort, q.value)}`
 }
 
 /** Texto de pedido mínimo del card: "Mínimo 500 g o 1 un". */
