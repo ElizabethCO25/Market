@@ -8,6 +8,8 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y 
 - El isotipo de la cabecera es un PNG transparente (antes se veía el recuadro blanco).
 
 ### Agregado
+- Nuevas pantallas de acceso (Iniciar sesión, Crear cuenta, Recuperar contraseña e ingreso al panel) según las referencias de Stitch: foto de fondo a pantalla completa, tarjeta con el logo completo y, en desktop, panel con foto y datos de la tienda.
+- Foto de fondo de las pantallas de acceso editable desde Panel → Configuración (JPG, PNG o WebP; se reduce en el navegador a 2000 px y ≤ 2 MB y se guarda en Supabase Storage). Botón para volver a la foto por defecto.
 - Presentaciones de venta: por kilo, por peso o unidad, por unidad, **por atado** y por paquete de peso fijo. Selector en el panel (ficha y tabla de productos) y textos en la tienda ("1 atado", "2 atados", "S/ 2,39 / atado").
 - Catálogo real de 64 productos (`prisma/data/catalogo.ts`) con 62 fotos optimizadas en `public/products` y generador de SQL de carga (`scripts/catalog-sql.ts`).
 - Fotos de producto sin fondo (PNG transparente recortado a la silueta) y tarjeta con escenario: la foto llena el espacio, flota con sombra y se acerca al pasar el cursor (respeta "reducir movimiento"). Scripts en `scripts/fotos`.

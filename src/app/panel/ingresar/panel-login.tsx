@@ -5,7 +5,7 @@
 import { ShieldCheck } from "lucide-react"
 import { useRouter, useSearchParams } from "next/navigation"
 import { useEffect, useState } from "react"
-import { Isotipo } from "@/components/brand/logo"
+import { FullLogo } from "@/components/account/auth-backdrop"
 import { Field, describedBy } from "@/components/forms/field"
 import { FormAlert } from "@/components/forms/form-alert"
 import { PasswordInput } from "@/components/forms/password-input"
@@ -78,19 +78,16 @@ export function PanelLogin() {
   }
 
   return (
-    <div className="w-full max-w-[400px] rounded-2xl border border-border bg-card p-6 shadow-card sm:p-8">
+    <div className="w-full max-w-md rounded-3xl border border-white/60 bg-white/95 p-6 shadow-2xl backdrop-blur-xl sm:p-8 [&_[data-slot=input]]:rounded-full [&_[data-slot=input]]:bg-surface-low">
       <div className="mb-6 flex flex-col items-center gap-2 text-center">
-        <div className="flex items-center gap-2">
-          <Isotipo size={28} />
-          <span className="font-display text-[26px] font-semibold text-primary">{brand.name}</span>
-        </div>
-        <h1 className="text-headline-md">Panel de operación</h1>
+        <FullLogo />
+        <h1 className="font-display text-[28px] leading-[34px] font-semibold text-primary">Panel de operación</h1>
         <p className="text-body-sm text-muted-foreground">
           {step === "mfa-enroll"
             ? "Activa la verificación en dos pasos con una app como Google Authenticator."
             : step === "mfa-verify"
               ? "Ingresa el código de 6 dígitos de tu app de autenticación."
-              : "Ingresa con tu cuenta de equipo para gestionar pedidos y entregas."}
+              : `Acceso exclusivo para el equipo de ${brand.name}.`}
         </p>
       </div>
 
@@ -120,11 +117,11 @@ export function PanelLogin() {
             setPending(false)
           }}
         >
-          <Field id="staff-email" label="Correo electrónico">
-            <Input {...describedBy("staff-email")} type="email" autoComplete="username" value={email} onChange={(e) => setEmail(e.target.value)} required />
+          <Field id="staff-email" label="Correo electrónico" srOnlyLabel>
+            <Input {...describedBy("staff-email")} type="email" autoComplete="username" placeholder="Correo electrónico" value={email} onChange={(e) => setEmail(e.target.value)} required />
           </Field>
-          <Field id="staff-password" label="Contraseña">
-            <PasswordInput id="staff-password" autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} required />
+          <Field id="staff-password" label="Contraseña" srOnlyLabel>
+            <PasswordInput id="staff-password" autoComplete="current-password" placeholder="Contraseña" value={password} onChange={(e) => setPassword(e.target.value)} required />
           </Field>
           <Button type="submit" size="lg" disabled={pending || !email || !password}>
             {pending ? "Ingresando…" : "Ingresar"}

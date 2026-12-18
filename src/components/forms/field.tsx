@@ -8,6 +8,7 @@ export function Field({
   hint,
   error,
   action,
+  srOnlyLabel = false,
   className,
   children,
 }: {
@@ -16,18 +17,27 @@ export function Field({
   hint?: React.ReactNode
   error?: string
   action?: React.ReactNode
+  /** Oculta la etiqueta a la vista (la lee el lector de pantalla); el control debe tener un placeholder equivalente. */
+  srOnlyLabel?: boolean
   className?: string
   children: React.ReactNode
 }) {
   return (
     <div className={cn("flex flex-col gap-2", className)}>
-      <div className="flex items-center justify-between gap-3">
-        <Label htmlFor={id} className="text-label-lg">
+      {srOnlyLabel ? (
+        <Label htmlFor={id} className="sr-only">
           {label}
         </Label>
-        {action}
-      </div>
+      ) : (
+        <div className="flex items-center justify-between gap-3">
+          <Label htmlFor={id} className="text-label-lg">
+            {label}
+          </Label>
+          {action}
+        </div>
+      )}
       {children}
+      {srOnlyLabel && action ? <div className="-mt-1 flex justify-end px-2">{action}</div> : null}
       {error ? (
         <p id={`${id}-error`} role="alert" className="text-body-sm text-destructive">
           {error}

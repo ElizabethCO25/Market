@@ -2,7 +2,7 @@
 
 /** Ruta /recuperar: recuperación de contraseña con código de 6 dígitos enviado por correo. */
 
-import { CircleCheck, MailCheck } from "lucide-react"
+import { CircleCheck, LockKeyhole, MailCheck } from "lucide-react"
 import Link from "next/link"
 import { useState } from "react"
 import { AuthShell } from "@/components/account/auth-shell"
@@ -40,9 +40,10 @@ export default function RecoverPage() {
   return (
     <AuthShell
       title="Recuperar contraseña"
-      intro="Te enviaremos un código de 6 dígitos al correo con el que te registraste."
+      intro="Te enviaremos un código de 6 dígitos al correo de tu registro."
+      highlights={{ badge: { icon: LockKeyhole, text: "Código temporal de 6 dígitos" }, pill: "Acceso seguro a tu cuenta Market" }}
       footer={
-        <Link href="/ingresar" className="font-semibold text-primary underline-offset-4 hover:underline">
+        <Link href="/ingresar" className="text-primary underline-offset-4 hover:underline">
           Volver a iniciar sesión
         </Link>
       }
@@ -67,8 +68,8 @@ export default function RecoverPage() {
           }}
         >
           {error && <FormAlert>{error}</FormAlert>}
-          <Field id="email" label="Correo electrónico registrado">
-            <Input {...describedBy("email")} type="email" autoComplete="email" inputMode="email" placeholder="tu@correo.pe" value={email} onChange={(e) => setEmail(e.target.value)} />
+          <Field id="email" label="Correo electrónico registrado" srOnlyLabel>
+            <Input {...describedBy("email")} type="email" autoComplete="email" inputMode="email" placeholder="Correo electrónico registrado" value={email} onChange={(e) => setEmail(e.target.value)} />
           </Field>
           <Button type="submit" size="lg" disabled={pending}>
             {pending ? "Enviando…" : "Enviar código al correo"}
