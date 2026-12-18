@@ -225,7 +225,7 @@ function Rail({
           </Button>
         )}
       </div>
-      <ul className="scrollbar-none -mx-4 flex sm:-mx-6 snap-x gap-3 overflow-x-auto px-4 pb-1 sm:px-6 lg:mx-0 lg:px-0">
+      <ul className="scrollbar-none -mx-4 flex sm:-mx-6 snap-x scroll-px-4 gap-3 overflow-x-auto px-4 pb-1 sm:scroll-px-6 sm:px-6 lg:mx-0 lg:scroll-px-0 lg:px-0">
         {products.map((p) => (
           <li key={p.id} className="snap-start">
             <ProductCard product={p} variant="rail" />
@@ -247,7 +247,7 @@ const ANNOUNCEMENT_ICONS = { "badge-check": BadgeCheck, tag: Tag, truck: Truck }
 function Announcements({ items }: { items: Announcement[] }) {
   if (items.length === 0) return null
   return (
-    <section aria-label="Comunicados de la semana" className="scrollbar-none -mx-4 flex sm:-mx-6 snap-x gap-3 overflow-x-auto px-4 sm:px-6 lg:mx-0 lg:px-0">
+    <section aria-label="Comunicados de la semana" className="scrollbar-none -mx-4 flex sm:-mx-6 snap-x scroll-px-4 gap-3 overflow-x-auto px-4 sm:scroll-px-6 sm:px-6 lg:mx-0 lg:scroll-px-0 lg:px-0">
       {items.map((a) => {
         const Icon = ANNOUNCEMENT_ICONS[a.icon as keyof typeof ANNOUNCEMENT_ICONS] ?? BadgeCheck
         return (
