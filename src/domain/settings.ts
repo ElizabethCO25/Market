@@ -25,7 +25,12 @@ export interface StoreSettings {
   /** Días y horas de atención por WhatsApp (texto visible). */
   supportHours: string
   districts: District[]
+  /** Foto de fondo de las pantallas de acceso (tienda y panel). null = foto por defecto. */
+  loginImageUrl: string | null
 }
+
+/** Foto de fondo por defecto de las pantallas de acceso. */
+export const DEFAULT_LOGIN_IMAGE = "/brand/login-fondo.webp"
 
 /** Distritos con cobertura regular (tarifa normal y envío gratis). */
 export const IN_ZONE_DISTRICTS: District[] = [
@@ -57,4 +62,5 @@ export const DEFAULT_SETTINGS: StoreSettings = {
   deliveryWindow: "08:00–12:00",
   supportHours: "Lunes a sábado · 8:00 a 20:00 h",
   districts: [...IN_ZONE_DISTRICTS, OUT_OF_ZONE],
+  loginImageUrl: null,
 }

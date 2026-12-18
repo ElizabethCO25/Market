@@ -10,6 +10,7 @@ import { formatLimaDateTime } from "@/domain/schedule"
 import { getDb } from "@/server/db"
 import { loadStoreSettings } from "@/server/settings"
 import { requireStaffPage, ROLE_LABEL } from "@/server/staff"
+import { LoginImageForm } from "./login-image-form"
 import { AddStaffForm, RevokeButton, SettingsForm } from "./settings-forms"
 
 export const metadata: Metadata = { title: "Configuración y personal" }
@@ -64,6 +65,11 @@ async function SettingsContent() {
             ))}
           </ul>
           <AddStaffForm />
+        </Card>
+        <Card className="p-5">
+          <h2 className="text-headline-md">Foto de las pantallas de acceso</h2>
+          <p className="mb-4 text-body-sm text-muted-foreground">Fondo de ingreso, registro y recuperación de la tienda, y del ingreso al panel.</p>
+          <LoginImageForm current={settings.loginImageUrl} />
         </Card>
       </div>
     </PanelContent>
