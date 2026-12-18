@@ -4,6 +4,7 @@ import { BookOpenText, ChevronRight } from "lucide-react"
 import type { Metadata } from "next"
 import Link from "next/link"
 import { PageHeader } from "@/components/layout/page-header"
+import { LegalBody } from "@/components/legal/legal-body"
 import { brand } from "@/config/brand"
 import { getLegalDocuments } from "@/server/catalog"
 
@@ -26,11 +27,7 @@ export default async function LegalPage() {
       {docs.map((d) => (
         <section key={d.slug} id={d.slug} className="scroll-mt-24 rounded-lg border border-border bg-card p-5 shadow-card">
           <h2 className="mb-3 text-headline-md">{d.title}</h2>
-          <div className="flex flex-col gap-3 text-body-md text-foreground/90">
-            {d.body.split("\n\n").map((p, i) => (
-              <p key={i}>{p}</p>
-            ))}
-          </div>
+          <LegalBody body={d.body} />
         </section>
       ))}
       <Link

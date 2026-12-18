@@ -23,7 +23,7 @@ export function SiteFooter() {
         <nav aria-label="Información" className="flex flex-col gap-3">
           <h2 className="text-title-md">Información</h2>
           <Link className="text-body-md text-white/80 hover:text-white" href="/legal#terminos">Términos y condiciones</Link>
-          <Link className="text-body-md text-white/80 hover:text-white" href="/legal#privacidad">Política de privacidad</Link>
+          <Link className="text-body-md text-white/80 hover:text-white" href="/privacidad">Política de privacidad</Link>
           <Link className="text-body-md text-white/80 hover:text-white" href="/legal#cancelaciones">Política de cancelaciones</Link>
         </nav>
         <div className="flex flex-col gap-3">
