@@ -1,3 +1,5 @@
+import { PRIVACY_BODY, PRIVACY_TITLE, PRIVACY_VERSION } from "./legal/privacidad"
+
 /**
  * Datos demo editables (catálogo inicial de 50 productos tomado del prototipo de Stitch).
  * Precios en céntimos. Todo es editable luego desde el panel (bloque 3).
@@ -136,12 +138,7 @@ export const LEGAL_DOCUMENTS = [
     body:
       "Los pedidos semanales se registran hasta el viernes a las 24:00 (hora de Lima) y se entregan el domingo entre las 8:00 y las 12:00 en los seis distritos de cobertura. Para confirmar el pedido se requiere un adelanto del 50 % coordinado por WhatsApp. El saldo restante se calcula con el peso real al momento del armado y se paga contra entrega.\n\nNuestros productos son lavados, desinfectados y seleccionados por calidad; no son orgánicos ni certificados.\n\n[Texto demo editable. Reemplazar por la versión revisada legalmente antes de la venta general.]",
   },
-  {
-    slug: "privacidad",
-    title: "Política de privacidad",
-    body:
-      "Conforme a la Ley N.° 29733 de Protección de Datos Personales, utilizamos tu nombre, correo, teléfono y dirección únicamente para gestionar tus pedidos semanales y entregas a domicilio.\n\nPuedes ver, corregir o solicitar la eliminación de tus datos personales en cualquier momento desde tu perfil o escribiéndonos por WhatsApp.\n\n[Texto demo editable. Reemplazar por la versión revisada legalmente antes de la venta general.]",
-  },
+  { slug: "privacidad", title: PRIVACY_TITLE, body: PRIVACY_BODY, version: PRIVACY_VERSION },
   {
     slug: "cancelaciones",
     title: "Política de cancelaciones",

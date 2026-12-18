@@ -183,7 +183,7 @@ export function RegisterForm() {
             <Checkbox checked={consent} onCheckedChange={(v) => setConsent(v === true)} aria-invalid={!!errors.consent} className="mt-0.5" />
             <span>
               Autorizo el tratamiento de mis datos personales según la{" "}
-              <Link href="/legal#privacidad" className="text-primary underline underline-offset-4" target="_blank">
+              <Link href="/privacidad" className="text-primary underline underline-offset-4" target="_blank">
                 política de privacidad
               </Link>
               .
