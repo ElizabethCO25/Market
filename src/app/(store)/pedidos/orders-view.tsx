@@ -69,8 +69,8 @@ function Orders({ viewer }: { viewer: Viewer }) {
           </Button>
         </div>
       ) : (
-        <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_360px] lg:items-start">
-          <div className="flex flex-col gap-6">
+        <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_360px] lg:items-start">
+          <div className="flex min-w-0 flex-col gap-6">
             {active && <ActiveOrderCard order={active} />}
 
             <section className="flex flex-col gap-3" aria-labelledby="todos">
