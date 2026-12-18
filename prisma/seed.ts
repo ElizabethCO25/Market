@@ -33,7 +33,10 @@ async function main() {
   })
 
   for (const doc of LEGAL_DOCUMENTS) {
-    await prisma.legalDocument.upsert({ where: { slug: doc.slug }, update: {}, create: doc })
+    // Solo reemplaza el texto guardado si el del código tiene una versión mayor.
+    const current = await prisma.legalDocument.findUnique({ where: { slug: doc.slug }, select: { version: true } })
+    if (!current) await prisma.legalDocument.create({ data: doc })
+    else if ((doc.version ?? 1) > current.version) await prisma.legalDocument.update({ where: { slug: doc.slug }, data: doc })
   }
 
   if ((await prisma.announcement.count()) === 0) {

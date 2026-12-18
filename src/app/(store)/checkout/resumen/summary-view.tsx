@@ -236,7 +236,7 @@ function Summary({ viewer }: { viewer: Viewer }) {
                   términos de compra
                 </Link>{" "}
                 y el tratamiento de datos personales según la{" "}
-                <Link href="/legal#privacidad" target="_blank" className="text-primary underline underline-offset-4">
+                <Link href="/privacidad" target="_blank" className="text-primary underline underline-offset-4">
                   política de privacidad
                 </Link>
                 .
