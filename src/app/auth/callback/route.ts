@@ -17,6 +17,9 @@ export async function GET(request: NextRequest) {
     const { data, error } = await supabase.auth.exchangeCodeForSession(code)
     if (!error && data.user) {
       await ensureProfile(data.user)
+      // Verificación de correo (sin destino explícito): mostrar la confirmación en vez de dejar en el inicio.
+      const isEmailVerification = !url.searchParams.get("next") && data.user.app_metadata?.provider === "email"
+      if (isEmailVerification) return NextResponse.redirect(new URL("/confirmado", url.origin))
       const target = new URL(next, url.origin)
       target.searchParams.set("bienvenida", "1")
       return NextResponse.redirect(target)

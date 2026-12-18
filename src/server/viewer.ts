@@ -8,6 +8,8 @@ import { isSupabaseConfigured } from "@/lib/supabase/config"
 import { getSupabaseServerClient } from "@/lib/supabase/server"
 import type { Prisma } from "@/generated/prisma/client"
 import { getDb } from "./db"
+import { notifyWelcome } from "./notifications"
+import { loadStoreSettings } from "./settings"
 
 type Tx = Prisma.TransactionClient
 
@@ -103,8 +105,8 @@ export async function ensureProfile(user: { id: string; email?: string | null; u
   const meta = user.user_metadata ?? {}
   const email = (user.email ?? "").toLowerCase()
   const fullName = typeof meta.full_name === "string" ? meta.full_name.slice(0, 80) : null
-  return db.$transaction(async (tx) => {
-    const profile = await tx.profile.upsert({
+  const profile = await db.$transaction(async (tx) => {
+    const created = await tx.profile.upsert({
       where: { id: user.id },
       update: {},
       create: {
@@ -116,10 +118,16 @@ export async function ensureProfile(user: { id: string; email?: string | null; u
       },
     })
     if (typeof meta.invite_code === "string" && meta.invite_code) {
-      await applyInviteCodeTx(tx, profile.id, meta.invite_code)
+      await applyInviteCodeTx(tx, created.id, meta.invite_code)
     }
-    return profile
+    return created
   })
+  // Bienvenida una sola vez, al crear el perfil. Si dos peticiones lo crean a la vez, pueden llegar dos.
+  if (profile.email) {
+    const settings = await loadStoreSettings()
+    await notifyWelcome(profile, settings)
+  }
+  return profile
 }
 
 /** Perfil del usuario actual o AuthError. Uso obligatorio en toda acción con datos personales. */

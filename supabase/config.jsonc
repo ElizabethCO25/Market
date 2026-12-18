@@ -282,14 +282,14 @@
       //   "sender_name": "Admin"
       // },
 
-      // Plantillas en español. La de recuperación envía un código de 6 dígitos ({{ .Token }}).
+      // Plantillas en español. Generadas desde src/emails (npm run emails:build). La de recuperación envía un código de 6 dígitos ({{ .Token }}).
       "template": {
         "recovery": {
-          "subject": "Tu código para recuperar la contraseña",
+          "subject": "Tu código para restablecer tu contraseña",
           "content_path": "./supabase/templates/recovery.html"
         },
         "confirmation": {
-          "subject": "Confirma tu correo",
+          "subject": "Confirma tu correo en Market",
           "content_path": "./supabase/templates/confirmation.html"
         }
       },

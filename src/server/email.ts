@@ -6,7 +6,12 @@ import { brand } from "@/config/brand"
 export interface EmailMessage {
   to: string
   subject: string
+  /** Versión en texto plano (obligatoria: algunos clientes no muestran HTML). */
   text: string
+  /** Versión HTML maquetada con src/emails. */
+  html?: string
+  /** Cabeceras extra (p. ej. List-Unsubscribe para la baja en un clic de Gmail y Outlook). */
+  headers?: Record<string, string>
   attachments?: { filename: string; content: Uint8Array }[]
 }
 
@@ -29,6 +34,8 @@ export async function sendEmail(message: EmailMessage): Promise<boolean> {
         to: [message.to],
         subject: message.subject,
         text: message.text,
+        ...(message.html ? { html: message.html } : {}),
+        ...(message.headers ? { headers: message.headers } : {}),
         attachments: message.attachments?.map((a) => ({
           filename: a.filename,
           content: Buffer.from(a.content).toString("base64"),

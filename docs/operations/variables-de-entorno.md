@@ -12,6 +12,7 @@ Plantilla: `.env.example`. Cada ambiente (Development, Preview, Production) tien
 | `CRON_SECRET` | servidor | en Vercel | Protege `/api/cron/pedidos-fijos`. |
 | `RESEND_API_KEY` | servidor | para correos | Sin ella los correos solo se registran en consola (desarrollo). |
 | `EMAIL_FROM` | servidor | con Resend | Remitente verificado, p. ej. `Market <hola@market.pe>`. |
+| `EMAIL_UNSUBSCRIBE_SECRET` | servidor | recomendado | Firma los enlaces de baja de correos. Sin él, la baja se ofrece respondiendo "BAJA" al correo. No cambiarlo una vez en uso. |
 | `NEXT_PUBLIC_GA_ID` | público | no | ID de GA4 `G-XXXXXXXXXX`; vacío = sin analítica. |
 | `NEXT_PUBLIC_SITE_URL` | público | sí | URL canónica (metadatos, enlaces de correo). |
 | `NEXT_PUBLIC_BRAND_NAME` / `NEXT_PUBLIC_BRAND_TAGLINE` | público | no | Marca (provisional: Market). |

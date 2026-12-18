@@ -16,6 +16,7 @@ import { AdminError, adminRun, audit } from "../admin/run"
 import { generateStandingOrders, type StandingRunResult } from "../admin/standing"
 import { getDb } from "../db"
 import { sendEmail } from "../email"
+import { notifyIncidentResolved } from "../notifications"
 import { loadStoreSettings, SETTINGS_TAG } from "../settings"
 
 function money(value: string, label: string, allowZero = false): number {
@@ -266,6 +267,8 @@ const incidentSchema = z.object({
 export async function resolveIncidentAction(input: z.input<typeof incidentSchema>): Promise<ActionResult> {
   return adminRun("OPERADOR", async (staff) => {
     const d = incidentSchema.parse(input)
+    // Holder de objeto: TypeScript no sigue las asignaciones dentro de la transacción.
+    const sent: { mail: { to: { id: string; email: string }; incidentNumber: number; orderCode: string; decision: "CREDITO" | "REEMBOLSO" | "REPOSICION"; amountCents: number; note: string | null } | null } = { mail: null }
     await getDb().$transaction(async (tx) => {
       const inc = await tx.incident.findUnique({ where: { id: d.id }, include: { order: true } })
       if (!inc) throw new AdminError("No encontramos la incidencia.")
@@ -303,7 +306,20 @@ export async function resolveIncidentAction(input: z.input<typeof incidentSchema
         monto_centimos: amount,
         pedido: inc.order.code,
       })
+      const owner = await tx.profile.findUnique({ where: { id: inc.profileId }, select: { id: true, email: true } })
+      if (owner?.email) {
+        sent.mail = {
+          to: owner,
+          incidentNumber: inc.number,
+          orderCode: inc.order.code,
+          decision: d.decision,
+          amountCents: amount,
+          note: d.note || null,
+        }
+      }
     })
+    // Correo después del commit: un fallo de envío no deshace la resolución.
+    if (sent.mail) await notifyIncidentResolved(sent.mail.to, sent.mail)
     refresh()
     return { ok: true, data: null }
   })
