@@ -4,11 +4,15 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y 
 
 ## [Sin publicar]
 
+### Corregido
+- El isotipo de la cabecera es un PNG transparente (antes se veía el recuadro blanco).
+
 ### Agregado
 - Presentaciones de venta: por kilo, por peso o unidad, por unidad, **por atado** y por paquete de peso fijo. Selector en el panel (ficha y tabla de productos) y textos en la tienda ("1 atado", "2 atados", "S/ 2,39 / atado").
 - Catálogo real de 64 productos (`prisma/data/catalogo.ts`) con 62 fotos optimizadas en `public/products` y generador de SQL de carga (`scripts/catalog-sql.ts`).
 - Fotos de producto sin fondo (PNG transparente recortado a la silueta) y tarjeta con escenario: la foto llena el espacio, flota con sombra y se acerca al pasar el cursor (respeta "reducir movimiento"). Scripts en `scripts/fotos`.
 - La vista previa sin base de datos (GitHub Pages) muestra el catálogo real.
+- Promociones por porcentaje: en la ficha del producto se escribe el % de descuento y el panel calcula el precio final sobre el precio base (y la etiqueta "15 % OFF").
 - Comentarios de cabecera en todos los archivos de `src`, `prisma` y `e2e`, y JSDoc en las funciones exportadas de dominio, servidor, hooks, stores y librerías.
 - Plantillas de correo con el diseño de la plataforma (`src/emails`): confirmación de cuenta, recuperación de contraseña, bienvenida, pedido registrado con adelanto, incidencia resuelta y beneficio por referido. Cifras y datos salen del dominio (mínimo, envío, cierre, entrega, marca).
 - Correos transaccionales conectados: bienvenida al crear el perfil, pedido registrado, beneficio por referido (primer pedido del invitado) e incidencia resuelta. Se envían después del commit y nunca revierten la operación.

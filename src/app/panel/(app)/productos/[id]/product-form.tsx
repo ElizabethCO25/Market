@@ -11,6 +11,7 @@ import { Card } from "@/components/panel/filters"
 import { centsToInput, inputClass, MiniField } from "@/components/panel/form-bits"
 import { Button } from "@/components/ui/button"
 import { formatPEN, parseSoles } from "@/domain/money"
+import { discountedCents, discountLabel, discountPercent, MAX_DISCOUNT, parseDiscount } from "@/domain/promo"
 import { detectPresentation, getPresentation, PRESENTATIONS, type PresentationId } from "@/domain/presentation"
 import { formatGrams } from "@/domain/quantity"
 import { assetPath } from "@/lib/asset"
@@ -70,7 +71,7 @@ export function ProductForm({ categories, product }: { categories: { id: string;
     unitWeightGrams: product?.unitWeightGrams ?? 0,
     price: centsToInput(hasPromo ? product!.compareAtPriceCents! : (product?.priceCents ?? 0)).replace(/^0,00$/, ""),
     promo: hasPromo,
-    promoPrice: hasPromo ? centsToInput(product!.priceCents) : "",
+    promoPct: hasPromo ? String(discountPercent(product!.compareAtPriceCents!, product!.priceCents)).replace(".", ",") : "",
     promoLabel: product?.promoLabel ?? "",
     isAvailable: product?.isAvailable ?? true,
     isRecommended: product?.isRecommended ?? false,
@@ -79,12 +80,26 @@ export function ProductForm({ categories, product }: { categories: { id: string;
   const set = <K extends keyof typeof f>(k: K, v: (typeof f)[K]) => setF((s) => ({ ...s, [k]: v }))
   const presentation = detectPresentation(f.sellMode, f.unitShort)
   const regular = safeCents(f.price)
-  const promoCents = f.promo ? safeCents(f.promoPrice) : null
+  const pct = f.promo ? parseDiscount(f.promoPct) : null
+  // El precio final de la promoción se calcula siempre sobre el precio base.
+  const promoCents = pct !== null && regular ? discountedCents(regular, pct) : null
   const shown = promoCents ?? regular
+  const setPct = (v: string) =>
+    setF((s) => {
+      const next = parseDiscount(v)
+      // La etiqueta sigue al porcentaje mientras no se haya escrito una propia.
+      const auto = !s.promoLabel || /^\d+(,\d)? % OFF$/.test(s.promoLabel)
+      return { ...s, promoPct: v, promoLabel: auto && next !== null ? discountLabel(next) : s.promoLabel }
+    })
 
   const submit = () =>
     start(async () => {
-      const input: ProductInput = { ...f, id: product?.id }
+      if (f.promo && promoCents === null) {
+        toast.error(`Escribe un descuento entre 1 y ${MAX_DISCOUNT} %.`)
+        return
+      }
+      const { promoPct: _pct, ...rest } = f
+      const input: ProductInput = { ...rest, id: product?.id, promoPrice: promoCents !== null ? centsToInput(promoCents) : "" }
       const r = await saveProductAction(input)
       if (!r.ok) {
         toast.error(r.error)
@@ -187,7 +202,7 @@ export function ProductForm({ categories, product }: { categories: { id: string;
                 }}
               />
             </MiniField>
-            <MiniField label="Precio regular (S/) *" id="p-price">
+            <MiniField label="Precio base (S/) *" id="p-price">
               <input id="p-price" className={inputClass} inputMode="decimal" placeholder="11,90" value={f.price} onChange={(e) => set("price", e.target.value)} />
             </MiniField>
             <MiniField label="Disponibilidad inicial" id="p-avail">
@@ -218,13 +233,23 @@ export function ProductForm({ categories, product }: { categories: { id: string;
             <CircleCheck className="size-5" aria-hidden /> {f.promo ? "Incluido en Ofertas" : "Incluir en Ofertas"}
           </button>
           {f.promo && (
-            <div className="grid gap-4 md:grid-cols-2">
+            <div className="grid gap-4 md:grid-cols-3">
+              <MiniField label="Descuento (%)" id="p-promo-pct">
+                <input id="p-promo-pct" className={inputClass} inputMode="decimal" placeholder="15" value={f.promoPct} onChange={(e) => setPct(e.target.value)} />
+              </MiniField>
+              <div className="flex flex-col gap-1.5">
+                <span className="text-label-sm text-muted-foreground">Precio final</span>
+                <output htmlFor="p-promo-pct p-price" aria-live="polite" className="flex min-h-11 items-center gap-2 rounded-md bg-verde-suave/30 px-3 text-title-md text-verde-bosque tabular-nums">
+                  {promoCents !== null ? formatPEN(promoCents) : "—"}
+                  {promoCents !== null && regular ? <s className="text-body-sm font-normal text-muted-foreground">{formatPEN(regular)}</s> : null}
+                </output>
+              </div>
               <MiniField label="Etiqueta en tienda" id="p-promo-label">
-                <input id="p-promo-label" className={inputClass} maxLength={24} placeholder="10 % OFF" value={f.promoLabel} onChange={(e) => set("promoLabel", e.target.value)} />
+                <input id="p-promo-label" className={inputClass} maxLength={24} placeholder="15 % OFF" value={f.promoLabel} onChange={(e) => set("promoLabel", e.target.value)} />
               </MiniField>
-              <MiniField label="Precio promocional (S/)" id="p-promo-price">
-                <input id="p-promo-price" className={inputClass} inputMode="decimal" value={f.promoPrice} onChange={(e) => set("promoPrice", e.target.value)} />
-              </MiniField>
+              <p className="text-body-sm text-muted-foreground md:col-span-3">
+                El precio final se calcula sobre el precio base{regular ? ` (${formatPEN(regular)})` : ""} y se actualiza si cambias el precio base.
+              </p>
             </div>
           )}
         </Card>
